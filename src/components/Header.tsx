@@ -13,20 +13,12 @@ import {
   Menu,
   X,
   ChevronDown,
-  ChevronRight,
-  ChevronLeft,
   ArrowRight,
 } from "lucide-react";
 import { BrandLogo } from "./BrandLogo";
 import { MEGA_MENU_DEPARTMENTS, DepartmentNav } from "@/lib/navigation";
 import { useShopStore } from "@/store/useShopStore";
 import { cn } from "@/lib/currency";
-
-const ANNOUNCEMENTS = [
-  { text: "New Collection: After Midnight", href: "/collections/after-midnight" },
-  { text: "Complimentary Shipping on Orders Over $250", href: "/shipping" },
-  { text: "Exclusive Member Privileges — Join R & K ATELIER", href: "/register" },
-];
 
 export function Header() {
   const pathname = usePathname();
@@ -37,7 +29,6 @@ export function Header() {
   const [activeDept, setActiveDept] = useState<DepartmentNav | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileExpandedDept, setMobileExpandedDept] = useState<string | null>(null);
-  const [announcementIdx, setAnnouncementIdx] = useState(0);
   const [mounted, setMounted] = useState(false);
   const closeTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -58,13 +49,6 @@ export function Header() {
     setActiveDept(null);
     setMobileOpen(false);
   }, [pathname]);
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setAnnouncementIdx((prev) => (prev + 1) % ANNOUNCEMENTS.length);
-    }, 5500);
-    return () => clearInterval(timer);
-  }, []);
 
   if (isAdmin) return null;
 
@@ -96,38 +80,6 @@ export function Header() {
           : "bg-[#FAF8F5]/95 backdrop-blur-md text-[#191511] border-b border-[#E5DFD5]"
       )}
     >
-      {/* Announcement Bar */}
-      <div className="bg-[#0B0B0B] text-[#FAF8F5] border-b border-[#D4BE8C]/15">
-        <div className="mx-auto flex h-8 max-w-[1440px] items-center justify-between px-4 sm:px-8">
-          <button
-            type="button"
-            onClick={() =>
-              setAnnouncementIdx((prev) => (prev - 1 + ANNOUNCEMENTS.length) % ANNOUNCEMENTS.length)
-            }
-            aria-label="Previous announcement"
-            className="p-1 text-[#A79B8B] hover:text-[#D4BE8C] transition-colors"
-          >
-            <ChevronLeft className="h-3.5 w-3.5" />
-          </button>
-
-          <Link
-            href={ANNOUNCEMENTS[announcementIdx].href}
-            className="text-[10px] sm:text-[11px] uppercase tracking-[0.22em] text-[#D4BE8C] hover:text-[#FAF8F5] transition-colors text-center truncate px-2"
-          >
-            {ANNOUNCEMENTS[announcementIdx].text}
-          </Link>
-
-          <button
-            type="button"
-            onClick={() => setAnnouncementIdx((prev) => (prev + 1) % ANNOUNCEMENTS.length)}
-            aria-label="Next announcement"
-            className="p-1 text-[#A79B8B] hover:text-[#D4BE8C] transition-colors"
-          >
-            <ChevronRight className="h-3.5 w-3.5" />
-          </button>
-        </div>
-      </div>
-
       {/* Main Navigation Row */}
       <div className="mx-auto flex h-16 sm:h-[72px] max-w-[1440px] items-center justify-between gap-2 px-3 sm:px-6 xl:px-8">
         {/* Mobile Menu Trigger */}
