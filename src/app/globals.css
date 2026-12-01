@@ -8,6 +8,7 @@
   --rk-leather: #50382b;
   --rk-gold-antique: #b69a60;
   --rk-gold-champagne: #d4be8c;
+  --rk-gold-light: #efe2c4;
   --rk-ivory-warm: #f3f0e9;
   --rk-ivory-pure: #faf8f5;
   --rk-white: #ffffff;
@@ -24,7 +25,7 @@
   /* Motion */
   --ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
   --duration-micro: 240ms;
-  --duration-editorial: 720ms;
+  --duration-editorial: 760ms;
 }
 
 @theme inline {
@@ -66,24 +67,24 @@ body {
 /* Editorial clamp typography utilities */
 .heading-hero {
   font-family: var(--font-display);
-  font-size: clamp(2.75rem, 6vw, 5.5rem);
-  line-height: 0.98;
+  font-size: clamp(2.85rem, 6.4vw, 5.85rem);
+  line-height: 0.95;
   letter-spacing: 0.02em;
   font-weight: 400;
 }
 
 .heading-editorial {
   font-family: var(--font-display);
-  font-size: clamp(2rem, 3.8vw, 3.5rem);
-  line-height: 1.08;
+  font-size: clamp(2.1rem, 4vw, 3.75rem);
+  line-height: 1.06;
   letter-spacing: 0.015em;
   font-weight: 400;
 }
 
 .heading-section {
   font-family: var(--font-display);
-  font-size: clamp(1.75rem, 2.8vw, 2.75rem);
-  line-height: 1.12;
+  font-size: clamp(1.8rem, 2.9vw, 2.85rem);
+  line-height: 1.1;
   letter-spacing: 0.02em;
   font-weight: 400;
 }
@@ -92,21 +93,45 @@ body {
   font-family: var(--font-sans);
   font-size: 0.6875rem;
   line-height: 1.4;
-  letter-spacing: 0.24em;
+  letter-spacing: 0.26em;
   text-transform: uppercase;
   font-weight: 500;
 }
 
-/* Subtle champagne gold metallic sheen */
+/* Champagne gold metallic sheen */
 .gold-gradient-text {
-  background: linear-gradient(120deg, #b69a60 0%, #d4be8c 50%, #b69a60 100%);
+  background: linear-gradient(120deg, #9e7f43 0%, #e7d5ad 45%, #b69a60 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 .gold-hairline {
   height: 1px;
-  background: linear-gradient(90deg, transparent 0%, rgba(182, 154, 96, 0.55) 50%, transparent 100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(182, 154, 96, 0.55) 50%,
+    transparent 100%
+  );
+}
+
+/* Luxury button sweep hover */
+.btn-luxury-sweep {
+  position: relative;
+  overflow: hidden;
+  z-index: 1;
+}
+.btn-luxury-sweep::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, #d4be8c 0%, #efe2c4 50%, #b69a60 100%);
+  transform: translateX(-101%);
+  transition: transform 480ms var(--ease-luxury);
+  z-index: -1;
+}
+.btn-luxury-sweep:hover::before {
+  transform: translateX(0);
 }
 
 /* Subtle underline hover effect for nav items */
@@ -123,12 +148,44 @@ body {
   background-color: var(--rk-gold-champagne);
   transform: scaleX(0);
   transform-origin: right;
-  transition: transform 280ms var(--ease-luxury);
+  transition: transform 300ms var(--ease-luxury);
 }
 .nav-link-underline:hover::after,
 .nav-link-underline:focus-visible::after {
   transform: scaleX(1);
   transform-origin: left;
+}
+
+/* Luxury editorial card corner accents on hover */
+.editorial-frame {
+  position: relative;
+}
+.editorial-frame::before,
+.editorial-frame::after {
+  content: "";
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-color: rgba(182, 154, 96, 0);
+  pointer-events: none;
+  transition: all 420ms var(--ease-luxury);
+  z-index: 10;
+}
+.editorial-frame::before {
+  top: 10px;
+  left: 10px;
+  border-top: 1px solid;
+  border-left: 1px solid;
+}
+.editorial-frame::after {
+  bottom: 10px;
+  right: 10px;
+  border-bottom: 1px solid;
+  border-right: 1px solid;
+}
+.editorial-frame:hover::before,
+.editorial-frame:hover::after {
+  border-color: rgba(212, 190, 140, 0.85);
 }
 
 /* Marquee animation */
@@ -144,11 +201,24 @@ body {
 .animate-rk-marquee {
   display: flex;
   width: max-content;
-  animation: rk-marquee 34s linear infinite;
+  animation: rk-marquee 32s linear infinite;
 }
 
 .animate-rk-marquee:hover {
   animation-play-state: paused;
+}
+
+/* Subtle slow Ken Burns motion for hero backgrounds */
+@keyframes rk-ken-burns {
+  0% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.animate-ken-burns {
+  animation: rk-ken-burns 9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 /* Accessible focus outlines */
@@ -162,7 +232,8 @@ body {
   html {
     scroll-behavior: auto;
   }
-  .animate-rk-marquee {
+  .animate-rk-marquee,
+  .animate-ken-burns {
     animation: none;
   }
   *,

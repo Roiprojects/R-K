@@ -4,14 +4,13 @@ import { cn } from "@/lib/currency";
 interface BrandLogoProps {
   variant?: "light" | "dark";
   showWordmark?: boolean;
-  size?: "sm" | "md" | "lg";
+  size?: "sm" | "md" | "lg" | "xl";
   className?: string;
 }
 
 /**
- * R & K ATELIER interlocking RK monogram (temporary vector asset crafted to
- * preserve the proportions and elegance of the supplied brand reference until
- * the client's master SVG logo is provided).
+ * R & K ATELIER — Bespoke sculptural interlocking RK serif crest emblem.
+ * High-contrast Didone letterforms with brushed champagne-gold metallic gradient.
  */
 export function BrandLogo({
   variant = "light",
@@ -19,70 +18,133 @@ export function BrandLogo({
   size = "md",
   className,
 }: BrandLogoProps) {
-  const monogramColor = variant === "light" ? "#D4BE8C" : "#191511";
-  const accentColor = variant === "light" ? "#B69A60" : "#B69A60";
-  const textColor = variant === "light" ? "text-[#FAF8F5]" : "text-[#191511]";
+  const isLight = variant === "light";
+  const gradId = isLight ? "rk-gold-light" : "rk-gold-dark";
 
   const iconSizes = {
-    sm: "h-7 w-7",
-    md: "h-9 w-9",
-    lg: "h-12 w-12",
+    sm: "h-8 w-8",
+    md: "h-10 w-10",
+    lg: "h-14 w-14",
+    xl: "h-20 w-20",
   };
 
-  const textSizes = {
+  const wordmarkSizes = {
     sm: "text-[11px] tracking-[0.28em]",
-    md: "text-xs tracking-[0.32em]",
-    lg: "text-sm tracking-[0.36em]",
+    md: "text-xs tracking-[0.34em]",
+    lg: "text-sm tracking-[0.38em]",
+    xl: "text-base tracking-[0.42em]",
   };
 
   return (
-    <span className={cn("inline-flex items-center gap-3 select-none", className)}>
+    <span className={cn("group inline-flex items-center gap-3 select-none", className)}>
       <svg
-        viewBox="0 0 64 64"
+        viewBox="0 0 80 80"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        className={cn(iconSizes[size], "shrink-0")}
+        className={cn(
+          iconSizes[size],
+          "shrink-0 transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+        )}
         aria-hidden="true"
       >
-        {/* Subtle circular gold framing ring */}
+        <defs>
+          <linearGradient id="rk-gold-light" x1="8" y1="8" x2="72" y2="72" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#F3E5C3" />
+            <stop offset="48%" stopColor="#D4BE8C" />
+            <stop offset="100%" stopColor="#A6874B" />
+          </linearGradient>
+          <linearGradient id="rk-gold-dark" x1="8" y1="8" x2="72" y2="72" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#2A2018" />
+            <stop offset="55%" stopColor="#191511" />
+            <stop offset="100%" stopColor="#7A6135" />
+          </linearGradient>
+        </defs>
+
+        {/* Outer fine atelier medallion ring */}
         <circle
-          cx="32"
-          cy="32"
-          r="29.5"
-          stroke={accentColor}
+          cx="40"
+          cy="40"
+          r="37.5"
+          stroke={`url(#${gradId})`}
+          strokeWidth="1.15"
+          strokeOpacity={isLight ? "0.75" : "0.65"}
+        />
+        {/* Inner hairline ring */}
+        <circle
+          cx="40"
+          cy="40"
+          r="33.5"
+          stroke="#B69A60"
+          strokeWidth="0.6"
           strokeOpacity="0.45"
-          strokeWidth="1"
         />
-        {/* Interlocking Serif R */}
+
+        {/* Top & Bottom subtle diamond accents */}
+        <path d="M40 4.5L41.8 6.5L40 8.5L38.2 6.5Z" fill="#B69A60" />
+        <path d="M40 71.5L41.8 73.5L40 75.5L38.2 73.5Z" fill="#B69A60" />
+
+        {/* High-contrast Didone Serif R (thick stem + graceful bowl + sweeping leg) */}
         <path
-          d="M15 47V17H27.5C33.4 17 36.8 19.9 36.8 24.7C36.8 29.1 33.8 31.8 29.2 32.5L38 47M15 32.6H26.4"
-          stroke={monogramColor}
-          strokeWidth="2.1"
-          strokeLinecap="square"
+          d="M21 56V24H33.5C39.8 24 43.4 27.2 43.4 32.3C43.4 36.8 40.3 39.8 35.4 40.7L44.2 56"
+          stroke={`url(#${gradId})`}
+          strokeWidth="3.1"
+          strokeLinecap="butt"
+          strokeLinejoin="miter"
         />
-        {/* Interlocking Serif K */}
         <path
-          d="M35.5 17V47M49.5 17L35.8 32.4L50.5 47"
-          stroke={monogramColor}
-          strokeWidth="2.1"
-          strokeLinecap="square"
+          d="M21 40.6H33.2"
+          stroke={`url(#${gradId})`}
+          strokeWidth="1.5"
         />
-        {/* Fine serif ticks */}
+        {/* R Serifs */}
         <path
-          d="M12.5 17H17.5M12.5 47H17.5M33 17H38M33 47H38M47 17H51.5M47.5 47H52"
-          stroke={accentColor}
-          strokeWidth="1.2"
+          d="M17.2 24H25.2M17.2 56H25.2"
+          stroke={`url(#${gradId})`}
+          strokeWidth="1.35"
+        />
+
+        {/* Interlocking High-contrast Serif K */}
+        <path
+          d="M44.5 24V56"
+          stroke={`url(#${gradId})`}
+          strokeWidth="2.9"
+        />
+        <path
+          d="M60.2 24L44.8 40.4L61.4 56"
+          stroke={`url(#${gradId})`}
+          strokeWidth="2.3"
+          strokeLinecap="butt"
+          strokeLinejoin="miter"
+        />
+        {/* K Serifs */}
+        <path
+          d="M40.8 24H48.2M40.8 56H48.2M56.5 24H63.5M57.2 56H64.4"
+          stroke={`url(#${gradId})`}
+          strokeWidth="1.35"
         />
       </svg>
+
       {showWordmark && (
-        <span
-          className={cn(
-            "font-display uppercase font-normal whitespace-nowrap",
-            textSizes[size],
-            textColor
-          )}
-        >
-          R &amp; K ATELIER
+        <span className="flex flex-col leading-none">
+          <span
+            className={cn(
+              "font-display uppercase font-medium whitespace-nowrap transition-colors duration-300",
+              wordmarkSizes[size],
+              isLight
+                ? "text-[#FAF8F5] group-hover:text-[#D4BE8C]"
+                : "text-[#191511] group-hover:text-[#9E7F43]"
+            )}
+          >
+            R &amp; K ATELIER
+          </span>
+          <span
+            className={cn(
+              "mt-1 text-[8px] uppercase tracking-[0.38em] whitespace-nowrap",
+              isLight ? "text-[#D4BE8C]/75" : "text-[#B69A60]"
+            )}
+          >
+            MAISON DE LUXE
+          </span>
         </span>
       )}
     </span>

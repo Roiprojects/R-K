@@ -7,6 +7,7 @@ import { CartDrawer } from "@/components/CartDrawer";
 import { SearchModal } from "@/components/SearchModal";
 import { ToastBanner } from "@/components/ToastBanner";
 import { SmoothScrollProvider } from "@/components/SmoothScrollProvider";
+import { ScrollProgressBar, AtelierPreloader } from "@/components/MotionPrimitives";
 
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
@@ -54,6 +55,8 @@ export default function RootLayout({
         >
           Skip to main content
         </a>
+        <ScrollProgressBar />
+        <AtelierPreloader />
         <SmoothScrollProvider>
           <Header />
           <main id="main-content" className="flex-1">
