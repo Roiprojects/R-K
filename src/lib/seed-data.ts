@@ -1,22 +1,292 @@
-import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 
-const prisma = new PrismaClient();
-
-interface CategorySeedNode {
+export interface UserRecord {
+  id: string;
+  email: string;
+  passwordHash: string;
   name: string;
-  slug: string;
-  description: string;
-  image?: string;
-  trademarkRef?: string;
-  groups: {
-    name: string;
-    slug: string;
-    subcategories: { name: string; slug: string }[];
-  }[];
+  phone: string | null;
+  role: string;
+  marketingOptIn: boolean;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
-const DEPARTMENT_HIERARCHY: CategorySeedNode[] = [
+export interface AddressRecord {
+  id: string;
+  userId: string;
+  label: string;
+  fullName: string;
+  line1: string;
+  line2: string | null;
+  city: string;
+  state: string;
+  postalCode: string;
+  country: string;
+  phone: string;
+  isDefault: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface CategoryRecord {
+  id: string;
+  name: string;
+  slug: string;
+  fullPath: string;
+  description: string | null;
+  image: string | null;
+  parentId: string | null;
+  level: number;
+  sortOrder: number;
+  trademarkRef: string | null;
+  isActive: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface ProductRecord {
+  id: string;
+  name: string;
+  slug: string;
+  sku: string;
+  subtitle: string | null;
+  description: string;
+  materials: string | null;
+  careInstructions: string | null;
+  priceCents: number;
+  compareAtCents: number | null;
+  isFeatured: boolean;
+  isNewArrival: boolean;
+  isBestseller: boolean;
+  isActive: boolean;
+  isSampleSeed: boolean;
+  categoryId: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface ProductVariantRecord {
+  id: string;
+  productId: string;
+  sku: string;
+  colorName: string;
+  colorHex: string;
+  size: string;
+  priceCents: number | null;
+  stock: number;
+  lowStockThreshold: number;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface ProductImageRecord {
+  id: string;
+  productId: string;
+  url: string;
+  alt: string;
+  sortOrder: number;
+  isHover: boolean;
+}
+
+export interface CollectionRecord {
+  id: string;
+  name: string;
+  slug: string;
+  type: string;
+  subtitle: string | null;
+  description: string;
+  heroImage: string;
+  isFeatured: boolean;
+  sortOrder: number;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface CollectionProductRecord {
+  id: string;
+  collectionId: string;
+  productId: string;
+  sortOrder: number;
+}
+
+export interface OrderRecord {
+  id: string;
+  orderNumber: string;
+  userId: string | null;
+  guestEmail: string | null;
+  status: string;
+  paymentStatus: string;
+  paymentProvider: string;
+  paymentIntentId: string | null;
+  subtotalCents: number;
+  discountCents: number;
+  shippingCents: number;
+  totalCents: number;
+  couponCode: string | null;
+  shippingMethodName: string;
+  trackingNumber: string | null;
+  shippingName: string;
+  shippingPhone: string;
+  shippingLine1: string;
+  shippingLine2: string | null;
+  shippingCity: string;
+  shippingState: string;
+  shippingPostal: string;
+  shippingCountry: string;
+  notes: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface OrderItemRecord {
+  id: string;
+  orderId: string;
+  productId: string;
+  variantId: string | null;
+  productName: string;
+  variantLabel: string;
+  sku: string;
+  unitPriceCents: number;
+  quantity: number;
+  imageUrl: string;
+}
+
+export interface PaymentRecord {
+  id: string;
+  orderId: string;
+  provider: string;
+  providerRef: string;
+  amountCents: number;
+  currency: string;
+  status: string;
+  rawPayload: string | null;
+  createdAt: Date;
+}
+
+export interface RefundRecord {
+  id: string;
+  orderId: string;
+  amountCents: number;
+  reason: string;
+  status: string;
+  processedBy: string | null;
+  createdAt: Date;
+}
+
+export interface CouponRecord {
+  id: string;
+  code: string;
+  description: string;
+  discountType: string;
+  discountValue: number;
+  minOrderCents: number;
+  maxUses: number | null;
+  usedCount: number;
+  isActive: boolean;
+  expiresAt: Date | null;
+  createdAt: Date;
+}
+
+export interface ShippingMethodRecord {
+  id: string;
+  name: string;
+  description: string;
+  rateCents: number;
+  freeOverCents: number | null;
+  estimatedDays: string;
+  regions: string;
+  isActive: boolean;
+}
+
+export interface ReturnRequestRecord {
+  id: string;
+  orderId: string;
+  userId: string;
+  reason: string;
+  details: string | null;
+  status: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface ReviewRecord {
+  id: string;
+  productId: string;
+  userId: string | null;
+  authorName: string;
+  rating: number;
+  title: string;
+  body: string;
+  isApproved: boolean;
+  isVerified: boolean;
+  createdAt: Date;
+}
+
+export interface CmsPageRecord {
+  id: string;
+  slug: string;
+  title: string;
+  category: string;
+  excerpt: string | null;
+  content: string;
+  isDraft: boolean;
+  updatedAt: Date;
+}
+
+export interface NewsletterSubscriberRecord {
+  id: string;
+  email: string;
+  consentGiven: boolean;
+  createdAt: Date;
+}
+
+export interface ContactMessageRecord {
+  id: string;
+  name: string;
+  email: string;
+  phone: string | null;
+  subject: string;
+  message: string;
+  status: string;
+  createdAt: Date;
+}
+
+export interface AuditLogRecord {
+  id: string;
+  actorId: string | null;
+  actorEmail: string;
+  action: string;
+  entityType: string;
+  entityId: string | null;
+  details: string | null;
+  createdAt: Date;
+}
+
+export interface MemoryStore {
+  users: UserRecord[];
+  addresses: AddressRecord[];
+  categories: CategoryRecord[];
+  products: ProductRecord[];
+  productVariants: ProductVariantRecord[];
+  productImages: ProductImageRecord[];
+  collections: CollectionRecord[];
+  collectionProducts: CollectionProductRecord[];
+  orders: OrderRecord[];
+  orderItems: OrderItemRecord[];
+  payments: PaymentRecord[];
+  refunds: RefundRecord[];
+  coupons: CouponRecord[];
+  shippingMethods: ShippingMethodRecord[];
+  returnRequests: ReturnRequestRecord[];
+  reviews: ReviewRecord[];
+  cmsPages: CmsPageRecord[];
+  newsletterSubscribers: NewsletterSubscriberRecord[];
+  contactMessages: ContactMessageRecord[];
+  auditLogs: AuditLogRecord[];
+}
+
+const DEPARTMENT_HIERARCHY = [
   {
     name: "Clothing",
     slug: "clothing",
@@ -223,147 +493,140 @@ const DEPARTMENT_HIERARCHY: CategorySeedNode[] = [
   },
 ];
 
-async function main() {
-  console.log("Seeding R & K ATELIER database...");
+export function createInitialStore(): MemoryStore {
+  const now = new Date("2026-11-29T10:00:00Z");
 
-  // 1. Seed Users (Admin + Demo Customer)
-  const adminPasswordHash = await bcrypt.hash("Admin@RK2026!", 12);
-  const customerPasswordHash = await bcrypt.hash("Client@RK2026!", 12);
+  // Users (pre-hashed demo credentials)
+  const adminUser: UserRecord = {
+    id: "user_admin_1",
+    email: "admin@rkatelier.com",
+    passwordHash: bcrypt.hashSync("Admin@RK2026!", 10),
+    name: "Atelier Director",
+    phone: "+1 (000) 000-0001",
+    role: "SUPER_ADMIN",
+    marketingOptIn: false,
+    createdAt: now,
+    updatedAt: now,
+  };
 
-  const adminUser = await prisma.user.upsert({
-    where: { email: "admin@rkatelier.com" },
-    update: {},
-    create: {
-      email: "admin@rkatelier.com",
-      name: "Atelier Director",
-      passwordHash: adminPasswordHash,
-      role: "SUPER_ADMIN",
-      phone: "+1 (000) 000-0001",
-      marketingOptIn: false,
-    },
-  });
+  const customerUser: UserRecord = {
+    id: "user_client_1",
+    email: "client@rkatelier.com",
+    passwordHash: bcrypt.hashSync("Client@RK2026!", 10),
+    name: "Eleanor Vance",
+    phone: "+1 (000) 000-0102",
+    role: "CUSTOMER",
+    marketingOptIn: true,
+    createdAt: now,
+    updatedAt: now,
+  };
 
-  const customerUser = await prisma.user.upsert({
-    where: { email: "client@rkatelier.com" },
-    update: {},
-    create: {
-      email: "client@rkatelier.com",
-      name: "Eleanor Vance",
-      passwordHash: customerPasswordHash,
-      role: "CUSTOMER",
+  const addresses: AddressRecord[] = [
+    {
+      id: "addr_1",
+      userId: customerUser.id,
+      label: "Primary Residence",
+      fullName: "Eleanor Vance",
+      line1: "420 Mercer Avenue",
+      line2: "Suite 8B",
+      city: "New York",
+      state: "NY",
+      postalCode: "10013",
+      country: "United States",
       phone: "+1 (000) 000-0102",
-      marketingOptIn: true,
+      isDefault: true,
+      createdAt: now,
+      updatedAt: now,
     },
-  });
+  ];
 
-  // Ensure default address for demo customer
-  const existingAddr = await prisma.address.findFirst({ where: { userId: customerUser.id } });
-  if (!existingAddr) {
-    await prisma.address.create({
-      data: {
-        userId: customerUser.id,
-        label: "Primary Residence",
-        fullName: "Eleanor Vance",
-        line1: "420 Mercer Avenue",
-        line2: "Suite 8B",
-        city: "New York",
-        state: "NY",
-        postalCode: "10013",
-        country: "United States",
-        phone: "+1 (000) 000-0102",
-        isDefault: true,
-      },
-    });
-  }
-
-  // 2. Seed Complete 5-Department Category Hierarchy
-  const categoryMap = new Map<string, string>();
+  // Categories
+  const categories: CategoryRecord[] = [];
+  const catByPath = new Map<string, string>();
+  let catSeq = 1;
   let deptOrder = 0;
 
   for (const dept of DEPARTMENT_HIERARCHY) {
     deptOrder += 1;
-    const deptRecord = await prisma.category.upsert({
-      where: { fullPath: dept.slug },
-      update: {
-        name: dept.name,
-        description: dept.description,
-        image: dept.image,
-        sortOrder: deptOrder,
-        trademarkRef: dept.trademarkRef,
-      },
-      create: {
-        name: dept.name,
-        slug: dept.slug,
-        fullPath: dept.slug,
-        description: dept.description,
-        image: dept.image,
-        level: 0,
-        sortOrder: deptOrder,
-        trademarkRef: dept.trademarkRef,
-      },
+    const deptId = `cat_${catSeq++}`;
+    categories.push({
+      id: deptId,
+      name: dept.name,
+      slug: dept.slug,
+      fullPath: dept.slug,
+      description: dept.description,
+      image: dept.image,
+      parentId: null,
+      level: 0,
+      sortOrder: deptOrder,
+      trademarkRef: dept.trademarkRef,
+      isActive: true,
+      createdAt: now,
+      updatedAt: now,
     });
-    categoryMap.set(dept.slug, deptRecord.id);
+    catByPath.set(dept.slug, deptId);
 
     let groupOrder = 0;
     for (const group of dept.groups) {
       groupOrder += 1;
+      const groupId = `cat_${catSeq++}`;
       const groupPath = `${dept.slug}/${group.slug}`;
-      const groupUniqueSlug = `${dept.slug}-${group.slug}`;
-      const groupRecord = await prisma.category.upsert({
-        where: { fullPath: groupPath },
-        update: {
-          name: group.name,
-          parentId: deptRecord.id,
-          sortOrder: groupOrder,
-        },
-        create: {
-          name: group.name,
-          slug: groupUniqueSlug,
-          fullPath: groupPath,
-          description: `${group.name} in ${dept.name}`,
-          parentId: deptRecord.id,
-          level: 1,
-          sortOrder: groupOrder,
-        },
+      categories.push({
+        id: groupId,
+        name: group.name,
+        slug: `${dept.slug}-${group.slug}`,
+        fullPath: groupPath,
+        description: `${group.name} in ${dept.name}`,
+        image: null,
+        parentId: deptId,
+        level: 1,
+        sortOrder: groupOrder,
+        trademarkRef: null,
+        isActive: true,
+        createdAt: now,
+        updatedAt: now,
       });
-      categoryMap.set(groupPath, groupRecord.id);
+      catByPath.set(groupPath, groupId);
 
       let subOrder = 0;
       for (const sub of group.subcategories) {
         subOrder += 1;
+        const subId = `cat_${catSeq++}`;
         const subPath = `${dept.slug}/${group.slug}/${sub.slug}`;
-        const subUniqueSlug = `${dept.slug}-${group.slug}-${sub.slug}`;
-        const subRecord = await prisma.category.upsert({
-          where: { fullPath: subPath },
-          update: {
-            name: sub.name,
-            parentId: groupRecord.id,
-            sortOrder: subOrder,
-          },
-          create: {
-            name: sub.name,
-            slug: subUniqueSlug,
-            fullPath: subPath,
-            description: `Curated ${sub.name.toLowerCase()} from R & K ATELIER.`,
-            parentId: groupRecord.id,
-            level: 2,
-            sortOrder: subOrder,
-          },
+        categories.push({
+          id: subId,
+          name: sub.name,
+          slug: `${dept.slug}-${group.slug}-${sub.slug}`,
+          fullPath: subPath,
+          description: `Curated ${sub.name.toLowerCase()} from R & K ATELIER.`,
+          image: null,
+          parentId: groupId,
+          level: 2,
+          sortOrder: subOrder,
+          trademarkRef: null,
+          isActive: true,
+          createdAt: now,
+          updatedAt: now,
         });
-        categoryMap.set(subPath, subRecord.id);
+        catByPath.set(subPath, subId);
       }
     }
   }
 
-  // 3. Seed Curated Luxury Products (Development Sample Catalogue)
-  const productsData = [
+  // Products, Variants, Images
+  const products: ProductRecord[] = [];
+  const productVariants: ProductVariantRecord[] = [];
+  const productImages: ProductImageRecord[] = [];
+  const productIdBySlug = new Map<string, string>();
+
+  const rawProducts = [
     {
       name: "Atelier Leather Jacket",
       slug: "atelier-leather-jacket",
       sku: "RK-CL-001",
       subtitle: "Tailored obsidian lambskin silhouette",
       description:
-        "Cut with architectural precision from supple full-grain obsidian leather. Designed with a clean minimal collar, concealed tonal fastenings, and a fluid satin lining for effortless drape across seasons. (Sample catalogue specification — final material & origin details pending brand confirmation.)",
+        "Cut with architectural precision from supple full-grain obsidian leather. Designed with a clean minimal collar, concealed tonal fastenings, and a fluid satin lining for effortless drape across seasons.",
       materials: "Full-grain leather exterior, satin lining (sample specification pending confirmation).",
       careInstructions: "Specialist leather clean only. Store on a wide-shouldered wooden hanger away from direct sunlight.",
       priceCents: 89000,
@@ -389,7 +652,7 @@ async function main() {
       sku: "RK-LG-001",
       subtitle: "Architectural top-handle calfskin bag",
       description:
-        "A signature structured top-handle silhouette crafted in smooth obsidian leather with restrained champagne-gold hardware. Sized for day-to-evening poise with an organised suede-lined interior. (Sample catalogue entry — final specs pending client confirmation.)",
+        "A signature structured top-handle silhouette crafted in smooth obsidian leather with restrained champagne-gold hardware. Sized for day-to-evening poise with an organised suede-lined interior.",
       materials: "Structured leather exterior, brushed champagne-tone metal clasp.",
       careInstructions: "Wipe gently with a soft dry cloth. Store in the supplied dust bag stuffed lightly with acid-free tissue.",
       priceCents: 56000,
@@ -645,57 +908,67 @@ async function main() {
     },
   ];
 
-  const productIdBySlug = new Map<string, string>();
+  let prodSeq = 1;
+  let varSeq = 1;
+  let imgSeq = 1;
 
-  for (const p of productsData) {
-    const categoryId = categoryMap.get(p.categoryPath);
-    if (!categoryId) {
-      throw new Error(`Missing category path: ${p.categoryPath}`);
-    }
-    const existing = await prisma.product.findUnique({ where: { slug: p.slug } });
-    if (existing) {
-      productIdBySlug.set(p.slug, existing.id);
-      continue;
-    }
-    const created = await prisma.product.create({
-      data: {
-        name: p.name,
-        slug: p.slug,
-        sku: p.sku,
-        subtitle: p.subtitle,
-        description: p.description,
-        materials: p.materials,
-        careInstructions: p.careInstructions,
-        priceCents: p.priceCents,
-        isFeatured: p.isFeatured,
-        isNewArrival: p.isNewArrival,
-        isBestseller: p.isBestseller,
-        categoryId,
-        images: {
-          create: p.images.map((img, idx) => ({
-            url: img.url,
-            alt: img.alt,
-            sortOrder: idx,
-            isHover: img.isHover,
-          })),
-        },
-        variants: {
-          create: p.variants.map((v) => ({
-            sku: v.sku,
-            colorName: v.colorName,
-            colorHex: v.colorHex,
-            size: v.size,
-            stock: v.stock,
-          })),
-        },
-      },
+  for (const p of rawProducts) {
+    const pid = `prod_${prodSeq++}`;
+    productIdBySlug.set(p.slug, pid);
+    const createdAt = new Date(now.getTime() + prodSeq * 60_000);
+    products.push({
+      id: pid,
+      name: p.name,
+      slug: p.slug,
+      sku: p.sku,
+      subtitle: p.subtitle,
+      description: p.description,
+      materials: p.materials,
+      careInstructions: p.careInstructions,
+      priceCents: p.priceCents,
+      compareAtCents: null,
+      isFeatured: p.isFeatured,
+      isNewArrival: p.isNewArrival,
+      isBestseller: p.isBestseller,
+      isActive: true,
+      isSampleSeed: true,
+      categoryId: catByPath.get(p.categoryPath) || categories[0].id,
+      createdAt,
+      updatedAt: createdAt,
     });
-    productIdBySlug.set(p.slug, created.id);
+
+    p.images.forEach((img, idx) => {
+      productImages.push({
+        id: `img_${imgSeq++}`,
+        productId: pid,
+        url: img.url,
+        alt: img.alt,
+        sortOrder: idx,
+        isHover: img.isHover,
+      });
+    });
+
+    p.variants.forEach((v) => {
+      productVariants.push({
+        id: `var_${varSeq++}`,
+        productId: pid,
+        sku: v.sku,
+        colorName: v.colorName,
+        colorHex: v.colorHex,
+        size: v.size,
+        priceCents: null,
+        stock: v.stock,
+        lowStockThreshold: 5,
+        createdAt,
+        updatedAt: createdAt,
+      });
+    });
   }
 
-  // 4. Seed Collections (Seasonal, Limited Edition, Curated Edits)
-  const collectionsData = [
+  // Collections
+  const collections: CollectionRecord[] = [
     {
+      id: "col_1",
       name: "After Midnight",
       slug: "after-midnight",
       type: "SEASONAL",
@@ -705,15 +978,11 @@ async function main() {
       heroImage: "/images/hero-1.jpg",
       isFeatured: true,
       sortOrder: 1,
-      productSlugs: [
-        "the-2am-structured-handbag",
-        "midnight-satin-silk-fabric",
-        "the-corridor-ankle-boots",
-        "the-elevator-silk-dress",
-        "atelier-leather-jacket",
-      ],
+      createdAt: now,
+      updatedAt: now,
     },
     {
+      id: "col_2",
       name: "The Obsidian Capsule",
       slug: "the-obsidian-capsule",
       type: "LIMITED_EDITION",
@@ -723,14 +992,11 @@ async function main() {
       heroImage: "/images/cat-clothing.jpg",
       isFeatured: true,
       sortOrder: 2,
-      productSlugs: [
-        "atelier-leather-jacket",
-        "obsidian-tailored-wool-overcoat",
-        "atelier-chelsea-calfskin-boots",
-        "the-2am-structured-handbag",
-      ],
+      createdAt: now,
+      updatedAt: now,
     },
     {
+      id: "col_3",
       name: "The Atelier Essentials",
       slug: "the-atelier-essentials",
       type: "CURATED_EDIT",
@@ -740,168 +1006,193 @@ async function main() {
       heroImage: "/images/hero-2.jpg",
       isFeatured: true,
       sortOrder: 3,
-      productSlugs: [
+      createdAt: now,
+      updatedAt: now,
+    },
+  ];
+
+  const colProductMap: [string, string[]][] = [
+    [
+      "col_1",
+      [
+        "the-2am-structured-handbag",
+        "midnight-satin-silk-fabric",
+        "the-corridor-ankle-boots",
+        "the-elevator-silk-dress",
+        "atelier-leather-jacket",
+      ],
+    ],
+    [
+      "col_2",
+      [
+        "atelier-leather-jacket",
+        "obsidian-tailored-wool-overcoat",
+        "atelier-chelsea-calfskin-boots",
+        "the-2am-structured-handbag",
+      ],
+    ],
+    [
+      "col_3",
+      [
         "heritage-bifold-leather-wallet",
         "espresso-atelier-tote-bag",
         "nocturne-espresso-leather-belt",
         "sculpted-gold-hoop-earrings",
         "atelier-cashmere-silk-throw",
       ],
+    ],
+  ];
+
+  const collectionProducts: CollectionProductRecord[] = [];
+  let cpSeq = 1;
+  for (const [colId, slugs] of colProductMap) {
+    slugs.forEach((slug, idx) => {
+      const pid = productIdBySlug.get(slug);
+      if (pid) {
+        collectionProducts.push({
+          id: `cp_${cpSeq++}`,
+          collectionId: colId,
+          productId: pid,
+          sortOrder: idx,
+        });
+      }
+    });
+  }
+
+  // Shipping Methods
+  const shippingMethods: ShippingMethodRecord[] = [
+    {
+      id: "ship_1",
+      name: "Complimentary Atelier Standard",
+      description: "Signature boxed delivery, complimentary on orders over $250 (configurable).",
+      rateCents: 1800,
+      freeOverCents: 25000,
+      estimatedDays: "4–6 business days",
+      regions: "Domestic & International",
+      isActive: true,
+    },
+    {
+      id: "ship_2",
+      name: "Express Insured Courier",
+      description: "Priority air dispatch with full transit insurance and signature confirmation.",
+      rateCents: 3500,
+      freeOverCents: null,
+      estimatedDays: "2–3 business days",
+      regions: "Domestic & International",
+      isActive: true,
+    },
+    {
+      id: "ship_3",
+      name: "White-Glove Priority",
+      description: "Dedicated concierge handling with scheduled delivery window.",
+      rateCents: 6500,
+      freeOverCents: null,
+      estimatedDays: "1–2 business days",
+      regions: "Select Metropolitan Areas",
+      isActive: true,
     },
   ];
 
-  for (const col of collectionsData) {
-    const record = await prisma.collection.upsert({
-      where: { slug: col.slug },
-      update: {
-        name: col.name,
-        type: col.type,
-        subtitle: col.subtitle,
-        description: col.description,
-        heroImage: col.heroImage,
-        isFeatured: col.isFeatured,
-        sortOrder: col.sortOrder,
-      },
-      create: {
-        name: col.name,
-        slug: col.slug,
-        type: col.type,
-        subtitle: col.subtitle,
-        description: col.description,
-        heroImage: col.heroImage,
-        isFeatured: col.isFeatured,
-        sortOrder: col.sortOrder,
-      },
-    });
-
-    for (let i = 0; i < col.productSlugs.length; i++) {
-      const pid = productIdBySlug.get(col.productSlugs[i]);
-      if (!pid) continue;
-      await prisma.collectionProduct.upsert({
-        where: {
-          collectionId_productId: { collectionId: record.id, productId: pid },
-        },
-        update: { sortOrder: i },
-        create: {
-          collectionId: record.id,
-          productId: pid,
-          sortOrder: i,
-        },
-      });
-    }
-  }
-
-  // 5. Seed Shipping Methods
-  const shippingCount = await prisma.shippingMethod.count();
-  if (shippingCount === 0) {
-    await prisma.shippingMethod.createMany({
-      data: [
-        {
-          name: "Complimentary Atelier Standard",
-          description: "Signature boxed delivery, complimentary on orders over $250 (configurable).",
-          rateCents: 1800,
-          freeOverCents: 25000,
-          estimatedDays: "4–6 business days",
-          regions: "Domestic & International",
-        },
-        {
-          name: "Express Insured Courier",
-          description: "Priority air dispatch with full transit insurance and signature confirmation.",
-          rateCents: 3500,
-          freeOverCents: null,
-          estimatedDays: "2–3 business days",
-          regions: "Domestic & International",
-        },
-        {
-          name: "White-Glove Priority",
-          description: "Dedicated concierge handling with scheduled delivery window.",
-          rateCents: 6500,
-          freeOverCents: null,
-          estimatedDays: "1–2 business days",
-          regions: "Select Metropolitan Areas",
-        },
-      ],
-    });
-  }
-
-  // 6. Seed Coupons
-  await prisma.coupon.upsert({
-    where: { code: "ATELIER10" },
-    update: {},
-    create: {
+  // Coupons
+  const coupons: CouponRecord[] = [
+    {
+      id: "coup_1",
       code: "ATELIER10",
       description: "10% courtesy privilege on qualifying orders",
       discountType: "PERCENT",
       discountValue: 10,
       minOrderCents: 15000,
+      maxUses: null,
+      usedCount: 0,
       isActive: true,
+      expiresAt: null,
+      createdAt: now,
     },
-  });
-
-  await prisma.coupon.upsert({
-    where: { code: "WELCOME50" },
-    update: {},
-    create: {
+    {
+      id: "coup_2",
       code: "WELCOME50",
       description: "$50 welcome privilege on orders over $300",
       discountType: "FIXED",
       discountValue: 5000,
       minOrderCents: 30000,
+      maxUses: null,
+      usedCount: 0,
       isActive: true,
+      expiresAt: null,
+      createdAt: now,
     },
-  });
+  ];
 
-  // 7. Seed CMS Pages (Draft Legal Policies + Editorial Journal)
-  const cmsPages = [
+  // CMS Pages
+  const cmsPages: CmsPageRecord[] = [
     {
+      id: "cms_1",
       slug: "privacy-policy",
       title: "Privacy Policy",
       category: "LEGAL",
+      excerpt: null,
       isDraft: true,
       content:
-        "DRAFT POLICY — PENDING CLIENT LEGAL APPROVAL.\n\nR & K ATELIER respects your privacy and is committed to protecting personal data collected through this website. This placeholder policy outlines the structure for data collection, order fulfilment, cookies, customer rights, and contact information. Before production launch, please replace this draft with your legal counsel's approved Privacy Policy.",
+        "DRAFT POLICY — PENDING CLIENT LEGAL APPROVAL.\n\nR & K ATELIER respects your privacy and is committed to protecting personal data collected through this website. Before production launch, please replace this draft with your legal counsel's approved Privacy Policy.",
+      updatedAt: now,
     },
     {
+      id: "cms_2",
       slug: "terms-and-conditions",
       title: "Terms & Conditions",
       category: "LEGAL",
+      excerpt: null,
       isDraft: true,
       content:
-        "DRAFT POLICY — PENDING CLIENT LEGAL APPROVAL.\n\nThese Terms & Conditions govern access to and purchases from R & K ATELIER. Final terms covering pricing, currency, intellectual property, governing law, and limitation of liability must be confirmed and approved by R & K ATELIER before production launch.",
+        "DRAFT POLICY — PENDING CLIENT LEGAL APPROVAL.\n\nThese Terms & Conditions govern access to and purchases from R & K ATELIER. Final terms covering pricing, currency, intellectual property, governing law, and limitation of liability must be confirmed before launch.",
+      updatedAt: now,
     },
     {
+      id: "cms_3",
       slug: "shipping-policy",
       title: "Shipping Information",
       category: "LEGAL",
+      excerpt: null,
       isDraft: true,
       content:
-        "DRAFT POLICY — PENDING CLIENT CONFIRMATION.\n\nOrders are prepared in signature R & K ATELIER packaging. Final dispatch lead times, regional shipping zones, duties/taxes terms, and carrier commitments are configurable in the Admin Panel and must be confirmed by R & K ATELIER prior to launch.",
+        "DRAFT POLICY — PENDING CLIENT CONFIRMATION.\n\nOrders are prepared in signature R & K ATELIER packaging. Final dispatch lead times, regional shipping zones, duties/taxes terms, and carrier commitments are configurable in the Admin Panel.",
+      updatedAt: now,
     },
     {
+      id: "cms_4",
       slug: "returns-policy",
       title: "Returns & Exchanges",
       category: "LEGAL",
+      excerpt: null,
       isDraft: true,
       content:
-        "DRAFT POLICY — PENDING CLIENT CONFIRMATION.\n\nEligible unworn items in original packaging with all tags attached may be submitted for return or exchange through your My Account dashboard. Exact return windows and exclusions must be approved by R & K ATELIER before going live.",
+        "DRAFT POLICY — PENDING CLIENT CONFIRMATION.\n\nEligible unworn items in original packaging with all tags attached may be submitted for return or exchange through your My Account dashboard.",
+      updatedAt: now,
     },
     {
+      id: "cms_5",
       slug: "refund-policy",
       title: "Refund Policy",
       category: "LEGAL",
+      excerpt: null,
       isDraft: true,
       content:
-        "DRAFT POLICY — PENDING CLIENT CONFIRMATION.\n\nApproved returns are inspected upon receipt at the atelier. Refunds are issued to the original payment method according to final timelines confirmed by R & K ATELIER and its payment processor.",
+        "DRAFT POLICY — PENDING CLIENT CONFIRMATION.\n\nApproved returns are inspected upon receipt at the atelier. Refunds are issued to the original payment method according to final timelines confirmed by R & K ATELIER.",
+      updatedAt: now,
     },
     {
+      id: "cms_6",
       slug: "cookie-policy",
       title: "Cookie Policy",
       category: "LEGAL",
+      excerpt: null,
       isDraft: true,
       content:
-        "DRAFT POLICY — PENDING CLIENT CONFIRMATION.\n\nThis website uses strictly necessary session cookies for authentication, shopping bag persistence, and security, alongside optional preference cookies. Update this text with your final consent disclosures prior to launch.",
+        "DRAFT POLICY — PENDING CLIENT CONFIRMATION.\n\nThis website uses strictly necessary session cookies for authentication, shopping bag persistence, and security, alongside optional preference cookies.",
+      updatedAt: now,
     },
     {
+      id: "cms_7",
       slug: "the-art-of-full-grain-leather",
       title: "The Art of Full-Grain Leather",
       category: "JOURNAL",
@@ -909,8 +1200,10 @@ async function main() {
       isDraft: false,
       content:
         "True leather craftsmanship begins long before the first cut. At R & K ATELIER, every hide is evaluated for natural grain character, suppleness, and structural integrity. Rather than masking natural texture beneath heavy synthetic coatings, our design direction celebrates depth, hand-finished edges, and hardware proportioned to age gracefully alongside the wearer.",
+      updatedAt: now,
     },
     {
+      id: "cms_8",
       slug: "after-midnight-lookbook-notes",
       title: "After Midnight: Architectural Silhouettes",
       category: "JOURNAL",
@@ -918,135 +1211,107 @@ async function main() {
       isDraft: false,
       content:
         "Inspired by quiet nocturnal architecture, the After Midnight collection balances sharp tailoring with liquid movement. Deep obsidian blacks meet warm espresso leather and brushed champagne-gold accents, creating a restrained palette that rewards closer inspection.",
+      updatedAt: now,
     },
   ];
 
-  for (const page of cmsPages) {
-    await prisma.cmsPage.upsert({
-      where: { slug: page.slug },
-      update: { title: page.title, category: page.category, excerpt: page.excerpt, content: page.content },
-      create: page,
-    });
-  }
+  // Sample Order
+  const handbagId = productIdBySlug.get("the-2am-structured-handbag") || products[0].id;
+  const handbagVariant = productVariants.find((v) => v.productId === handbagId) || productVariants[0];
 
-  // 8. Seed Homepage Sections (CMS Configurable)
-  const homeSections = [
+  const orders: OrderRecord[] = [
     {
-      key: "announcement-bar",
-      title: "New Collection: After Midnight  |  Complimentary Shipping on Orders Over $250  |  Exclusive Member Benefits",
-      subtitle: "Configurable announcement bar",
-      ctaLabel: "Explore",
-      ctaHref: "/collections/after-midnight",
-      sortOrder: 1,
-    },
-    {
-      key: "hero-primary",
-      title: "CRAFTED FOR THE DISCERNING",
-      subtitle: "Luxury leather goods, apparel & accessories — made with care.",
-      ctaLabel: "SHOP NOW",
-      ctaHref: "/shop",
-      imageUrl: "/images/hero-1.jpg",
-      sortOrder: 2,
-    },
-    {
-      key: "craftsmanship",
-      title: "An Expression of Timeless Craft.",
-      subtitle: "Where heritage craftsmanship meets contemporary sophistication. Each piece is designed with purpose, made to endure, and meant to be lived in.",
-      ctaLabel: "Discover Our Story",
-      ctaHref: "/craftsmanship",
-      imageUrl: "/images/craftsmanship-main.jpg",
-      sortOrder: 3,
+      id: "ord_sample_1",
+      orderNumber: "RK-2026-1001",
+      userId: customerUser.id,
+      guestEmail: null,
+      status: "PROCESSING",
+      paymentStatus: "PAID",
+      paymentProvider: "sandbox",
+      paymentIntentId: "sbx_pi_sample_1001",
+      subtotalCents: 56000,
+      discountCents: 0,
+      shippingCents: 0,
+      totalCents: 56000,
+      couponCode: null,
+      shippingMethodName: "Complimentary Atelier Standard",
+      trackingNumber: "RK-TRK-884120",
+      shippingName: "Eleanor Vance",
+      shippingPhone: "+1 (000) 000-0102",
+      shippingLine1: "420 Mercer Avenue",
+      shippingLine2: "Suite 8B",
+      shippingCity: "New York",
+      shippingState: "NY",
+      shippingPostal: "10013",
+      shippingCountry: "United States",
+      notes: null,
+      createdAt: now,
+      updatedAt: now,
     },
   ];
 
-  for (const sec of homeSections) {
-    await prisma.homepageSection.upsert({
-      where: { key: sec.key },
-      update: sec,
-      create: sec,
-    });
-  }
+  const orderItems: OrderItemRecord[] = [
+    {
+      id: "oi_sample_1",
+      orderId: "ord_sample_1",
+      productId: handbagId,
+      variantId: handbagVariant.id,
+      productName: "The 2AM Structured Handbag",
+      variantLabel: `${handbagVariant.colorName} / ${handbagVariant.size}`,
+      sku: handbagVariant.sku,
+      unitPriceCents: 56000,
+      quantity: 1,
+      imageUrl: "/images/prod-handbag.jpg",
+    },
+  ];
 
-  // 9. Seed One Sample Order (for Admin & Account verification)
-  const existingOrder = await prisma.order.findUnique({ where: { orderNumber: "RK-2026-1001" } });
-  const handbagProduct = await prisma.product.findUnique({
-    where: { slug: "the-2am-structured-handbag" },
-    include: { variants: true, images: true },
-  });
-  if (!existingOrder && handbagProduct && handbagProduct.variants[0]) {
-    await prisma.order.create({
-      data: {
-        orderNumber: "RK-2026-1001",
-        userId: customerUser.id,
-        status: "PROCESSING",
-        paymentStatus: "PAID",
-        paymentProvider: "sandbox",
-        paymentIntentId: "sbx_pi_sample_1001",
-        subtotalCents: handbagProduct.priceCents,
-        discountCents: 0,
-        shippingCents: 0,
-        totalCents: handbagProduct.priceCents,
-        shippingMethodName: "Complimentary Atelier Standard",
-        trackingNumber: "RK-TRK-884120",
-        shippingName: "Eleanor Vance",
-        shippingPhone: "+1 (000) 000-0102",
-        shippingLine1: "420 Mercer Avenue",
-        shippingLine2: "Suite 8B",
-        shippingCity: "New York",
-        shippingState: "NY",
-        shippingPostal: "10013",
-        shippingCountry: "United States",
-        items: {
-          create: [
-            {
-              productId: handbagProduct.id,
-              variantId: handbagProduct.variants[0].id,
-              productName: handbagProduct.name,
-              variantLabel: `${handbagProduct.variants[0].colorName} / ${handbagProduct.variants[0].size}`,
-              sku: handbagProduct.variants[0].sku,
-              unitPriceCents: handbagProduct.priceCents,
-              quantity: 1,
-              imageUrl: handbagProduct.images[0]?.url ?? "/images/prod-handbag.jpg",
-            },
-          ],
-        },
-        payments: {
-          create: [
-            {
-              provider: "sandbox",
-              providerRef: "sbx_pi_sample_1001",
-              amountCents: handbagProduct.priceCents,
-              currency: "USD",
-              status: "SUCCEEDED",
-            },
-          ],
-        },
-      },
-    });
-  }
+  const payments: PaymentRecord[] = [
+    {
+      id: "pay_sample_1",
+      orderId: "ord_sample_1",
+      provider: "sandbox",
+      providerRef: "sbx_pi_sample_1001",
+      amountCents: 56000,
+      currency: "USD",
+      status: "SUCCEEDED",
+      rawPayload: null,
+      createdAt: now,
+    },
+  ];
 
-  // 10. Audit Log Entry
-  const auditCount = await prisma.auditLog.count();
-  if (auditCount === 0) {
-    await prisma.auditLog.create({
-      data: {
-        actorId: adminUser.id,
-        actorEmail: adminUser.email,
-        action: "SYSTEM_SEED",
-        entityType: "Database",
-        details: "Initial R & K ATELIER schema seeded with 5 departments, all subcategories, sample products, collections, and CMS drafts.",
-      },
-    });
-  }
+  const auditLogs: AuditLogRecord[] = [
+    {
+      id: "audit_1",
+      actorId: adminUser.id,
+      actorEmail: adminUser.email,
+      action: "SYSTEM_INIT",
+      entityType: "Store",
+      entityId: null,
+      details: "Initialized R & K ATELIER standalone storefront with 5 departments, 12 curated pieces, and 3 collections.",
+      createdAt: now,
+    },
+  ];
 
-  console.log("R & K ATELIER seed completed successfully.");
+  return {
+    users: [adminUser, customerUser],
+    addresses,
+    categories,
+    products,
+    productVariants,
+    productImages,
+    collections,
+    collectionProducts,
+    orders,
+    orderItems,
+    payments,
+    refunds: [],
+    coupons,
+    shippingMethods,
+    returnRequests: [],
+    reviews: [],
+    cmsPages,
+    newsletterSubscribers: [],
+    contactMessages: [],
+    auditLogs,
+  };
 }
-
-main()
-  .catch((e) => {
-    console.error(e);
-    process.exit(1);
-  })
-  .finally(async () => {
-    await prisma.$disconnect();
-  });
