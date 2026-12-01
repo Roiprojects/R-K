@@ -145,26 +145,31 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* ROYAL MAISON PHILOSOPHY SANCTUARY — ORNATE CHAMPAGNE GOLD & WARM IVORY */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-[#FAF8F5] via-[#F4EFE4] to-[#FAF8F5] py-20 sm:py-28 border-b border-[#D4BE8C]/40">
-        {/* Soft Royal Radial Champagne Glow */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(212,190,140,0.22)_0%,transparent_68%)]"
+      {/* ROYAL MAISON PHILOSOPHY SANCTUARY — HAUTE-COUTURE MODEL BACKDROP + ROYAL GOLD CREST */}
+      <section className="relative overflow-hidden bg-[#0B0B0B] py-28 sm:py-36 border-b border-[#D4BE8C]/40">
+        {/* Full-Bleed Haute-Couture Editorial Model Photography */}
+        <Image
+          src="/images/maison-model-bg.jpg"
+          alt="Haute-couture editorial model in obsidian leather and flowing bronze-gold silk inside a grand palazzo hall"
+          fill
+          sizes="100vw"
+          className="object-cover object-center scale-[1.02]"
         />
 
-        {/* Subtle Oversized Watermark Crest in Background */}
+        {/* Editorial Chiaroscuro Vignette + Warm Champagne Atmosphere */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-[0.045] scale-[2.6]"
-        >
-          <BrandLogo variant="dark" size="xl" showWordmark={false} />
-        </div>
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0B0B0B]/55 via-[#0B0B0B]/35 to-[#0B0B0B]/65"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(212,190,140,0.14)_0%,rgba(11,11,11,0.45)_100%)]"
+        />
 
-        <div className="relative mx-auto max-w-[1180px] px-5 sm:px-8">
-          {/* Outer Royal Double-Bordered Frame */}
-          <div className="relative border border-[#B69A60]/45 bg-[#FAF8F5]/80 backdrop-blur-xs p-2.5 sm:p-4 shadow-[0_24px_60px_-32px_rgba(48,32,24,0.2)]">
-            <div className="relative border border-[#B69A60]/30 px-6 py-14 sm:px-14 sm:py-18 text-center">
+        <div className="relative z-10 mx-auto max-w-[960px] px-5 sm:px-8">
+          {/* Outer Royal Double-Bordered Frame Floating Over Editorial Backdrop */}
+          <div className="relative border border-[#D4BE8C]/75 bg-[#FAF8F5]/88 backdrop-blur-md p-2.5 sm:p-4 shadow-[0_32px_90px_-18px_rgba(0,0,0,0.65)]">
+            <div className="relative border border-[#B69A60]/45 px-6 py-12 sm:px-14 sm:py-16 text-center">
               {/* Four Royal Filigree Corner Ornaments */}
               {[
                 "top-3 left-3",
