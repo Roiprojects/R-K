@@ -145,22 +145,173 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* EDITORIAL MAISON INTERLUDE — PURE IVORY */}
-      <section className="bg-[#FAF8F5] py-20 sm:py-24 border-b border-[#E5DFD5]">
-        <div className="mx-auto max-w-4xl px-6 text-center space-y-6">
-          <EditorialReveal className="flex justify-center">
-            <BrandLogo variant="dark" size="lg" showWordmark={false} />
-          </EditorialReveal>
-          <MaskHeading delay={0.08}>
-            <blockquote className="font-display text-2xl sm:text-4xl leading-snug text-[#191511] italic font-light">
-              &ldquo;Quiet architecture for the modern wardrobe — where every seam is
-              deliberate, and every material is chosen to endure.&rdquo;
-            </blockquote>
-          </MaskHeading>
-          <EditorialReveal delay={0.16}>
-            <div className="gold-hairline mx-auto w-32" />
-            <p className="mt-4 eyebrow text-[#B69A60]">R &amp; K ATELIER · Maison Philosophy</p>
-          </EditorialReveal>
+      {/* ROYAL MAISON PHILOSOPHY SANCTUARY — ORNATE CHAMPAGNE GOLD & WARM IVORY */}
+      <section className="relative overflow-hidden bg-gradient-to-b from-[#FAF8F5] via-[#F4EFE4] to-[#FAF8F5] py-20 sm:py-28 border-b border-[#D4BE8C]/40">
+        {/* Soft Royal Radial Champagne Glow */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(212,190,140,0.22)_0%,transparent_68%)]"
+        />
+
+        {/* Subtle Oversized Watermark Crest in Background */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-[0.045] scale-[2.6]"
+        >
+          <BrandLogo variant="dark" size="xl" showWordmark={false} />
+        </div>
+
+        <div className="relative mx-auto max-w-[1180px] px-5 sm:px-8">
+          {/* Outer Royal Double-Bordered Frame */}
+          <div className="relative border border-[#B69A60]/45 bg-[#FAF8F5]/80 backdrop-blur-xs p-2.5 sm:p-4 shadow-[0_24px_60px_-32px_rgba(48,32,24,0.2)]">
+            <div className="relative border border-[#B69A60]/30 px-6 py-14 sm:px-14 sm:py-18 text-center">
+              {/* Four Royal Filigree Corner Ornaments */}
+              {[
+                "top-3 left-3",
+                "top-3 right-3 -scale-x-100",
+                "bottom-3 left-3 -scale-y-100",
+                "bottom-3 right-3 -scale-x-100 -scale-y-100",
+              ].map((pos) => (
+                <svg
+                  key={pos}
+                  viewBox="0 0 48 48"
+                  fill="none"
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute h-9 w-9 sm:h-11 sm:w-11 text-[#B69A60] ${pos}`}
+                >
+                  <path
+                    d="M2 46V12C2 6.5 6.5 2 12 2H46"
+                    stroke="currentColor"
+                    strokeWidth="1.2"
+                  />
+                  <path
+                    d="M8 38V14C8 10.7 10.7 8 14 8H38"
+                    stroke="currentColor"
+                    strokeWidth="0.7"
+                    strokeOpacity="0.65"
+                  />
+                  <path
+                    d="M12 12L17 17M12 12C15 12 18 9 18 6M12 12C12 15 9 18 6 18"
+                    stroke="currentColor"
+                    strokeWidth="0.9"
+                  />
+                  <circle cx="12" cy="12" r="2" fill="currentColor" />
+                </svg>
+              ))}
+
+              {/* Royal Crowned Crest Lockup with Symmetrical Filigree Hairlines */}
+              <EditorialReveal className="flex flex-col items-center">
+                {/* Delicate Royal Crown Accent */}
+                <svg
+                  viewBox="0 0 48 20"
+                  fill="none"
+                  aria-hidden="true"
+                  className="h-4 w-10 text-[#B69A60] mb-2"
+                >
+                  <path
+                    d="M6 17L10 6L18 12L24 3L30 12L38 6L42 17H6Z"
+                    stroke="currentColor"
+                    strokeWidth="1.2"
+                    strokeLinejoin="round"
+                  />
+                  <circle cx="24" cy="2" r="1.3" fill="currentColor" />
+                  <circle cx="10" cy="4.5" r="1.1" fill="currentColor" />
+                  <circle cx="38" cy="4.5" r="1.1" fill="currentColor" />
+                  <path d="M5 19H43" stroke="currentColor" strokeWidth="1" />
+                </svg>
+
+                <div className="flex items-center justify-center gap-5 sm:gap-8 w-full max-w-lg">
+                  <div className="flex-1 flex items-center gap-2">
+                    <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[#B69A60]/70" />
+                    <span className="h-1.5 w-1.5 rotate-45 bg-[#B69A60]" />
+                  </div>
+                  <div className="shrink-0 rounded-full border border-[#D4BE8C]/55 bg-[#FFFFFF] p-2.5 shadow-sm">
+                    <BrandLogo variant="dark" size="lg" showWordmark={false} />
+                  </div>
+                  <div className="flex-1 flex items-center gap-2">
+                    <span className="h-1.5 w-1.5 rotate-45 bg-[#B69A60]" />
+                    <span className="h-px flex-1 bg-gradient-to-l from-transparent to-[#B69A60]/70" />
+                  </div>
+                </div>
+              </EditorialReveal>
+
+              {/* Eyebrow */}
+              <EditorialReveal delay={0.06}>
+                <p className="mt-7 eyebrow text-[#9E7F43]">
+                  Maison de Haute Maroquinerie &amp; Pr&ecirc;t-&agrave;-Porter
+                </p>
+              </EditorialReveal>
+
+              {/* Expressive Royal Manifesto Quote */}
+              <EditorialReveal delay={0.12}>
+                <blockquote className="mx-auto mt-5 max-w-3xl font-display text-2xl sm:text-4xl lg:text-[2.65rem] leading-[1.22] text-[#191511] italic font-normal">
+                  <span className="text-[#B69A60] not-italic mr-1">&ldquo;</span>
+                  Quiet architecture for the modern wardrobe &mdash; where every seam is
+                  deliberate, and every material is chosen to endure.
+                  <span className="text-[#B69A60] not-italic ml-1">&rdquo;</span>
+                </blockquote>
+              </EditorialReveal>
+
+              {/* Ornamental Gold Divider */}
+              <div className="my-8 flex items-center justify-center gap-3">
+                <span className="h-px w-16 bg-gradient-to-r from-transparent to-[#B69A60]/70" />
+                <span className="h-2 w-2 rotate-45 border border-[#B69A60]" />
+                <span className="h-px w-16 bg-gradient-to-l from-transparent to-[#B69A60]/70" />
+              </div>
+
+              {/* Three Royal Atelier Pillars */}
+              <EditorialReveal delay={0.18}>
+                <div className="mx-auto grid max-w-3xl grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-0 sm:divide-x sm:divide-[#D4BE8C]/45 pt-1">
+                  <div className="px-5">
+                    <p className="font-mono text-[10px] tracking-[0.28em] text-[#B69A60]">
+                      I &middot; HERITAGE
+                    </p>
+                    <p className="font-display text-lg text-[#191511] mt-1">
+                      Artisanal Leatherwork
+                    </p>
+                    <p className="text-xs text-[#5C534A] mt-1">
+                      Hand-finished full-grain hides
+                    </p>
+                  </div>
+                  <div className="px-5">
+                    <p className="font-mono text-[10px] tracking-[0.28em] text-[#B69A60]">
+                      II &middot; PROPORTION
+                    </p>
+                    <p className="font-display text-lg text-[#191511] mt-1">
+                      Sculpted Silhouettes
+                    </p>
+                    <p className="text-xs text-[#5C534A] mt-1">
+                      Architectural tailoring &amp; drape
+                    </p>
+                  </div>
+                  <div className="px-5">
+                    <p className="font-mono text-[10px] tracking-[0.28em] text-[#B69A60]">
+                      III &middot; PERMANENCE
+                    </p>
+                    <p className="font-display text-lg text-[#191511] mt-1">
+                      Champagne Hardware
+                    </p>
+                    <p className="text-xs text-[#5C534A] mt-1">
+                      Restrained antique-gold detail
+                    </p>
+                  </div>
+                </div>
+              </EditorialReveal>
+
+              {/* Signature Footer Lockup + Link */}
+              <EditorialReveal delay={0.22} className="mt-9 flex flex-col items-center gap-3">
+                <p className="eyebrow text-[#7A6135]">
+                  R &amp; K ATELIER &middot; MAISON PHILOSOPHY
+                </p>
+                <Link
+                  href="/about"
+                  className="nav-link-underline inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.22em] text-[#191511] hover:text-[#9E7F43] transition-colors"
+                >
+                  Discover the Maison <ArrowRight className="h-3.5 w-3.5 text-[#B69A60]" />
+                </Link>
+              </EditorialReveal>
+            </div>
+          </div>
         </div>
       </section>
 

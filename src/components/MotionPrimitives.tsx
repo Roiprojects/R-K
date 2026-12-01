@@ -103,10 +103,10 @@ export function MaskHeading({
   return (
     <div className="overflow-hidden">
       <motion.div
-        initial={{ y: "100%", opacity: 0 }}
-        whileInView={{ y: "0%", opacity: 1 }}
-        viewport={{ once: true, amount: 0.2 }}
-        transition={{ duration: 0.8, delay, ease: LUXURY_EASE }}
+        initial={{ y: 20, opacity: 0.01 }}
+        whileInView={{ y: 0, opacity: 1 }}
+        viewport={{ once: true, amount: "some" }}
+        transition={{ duration: 0.7, delay, ease: LUXURY_EASE }}
         className={className}
       >
         {children}
