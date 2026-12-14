@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { Heart, Trash2, ShoppingBag, ArrowRight } from "lucide-react";
 import { useShopStore } from "@/store/useShopStore";
-import { formatPrice } from "@/lib/currency";
+import { PriceDisplay } from "@/components/PriceDisplay";
 
 export default function WishlistPage() {
   const { wishlist, removeFromWishlist, addToCart } = useShopStore();
@@ -82,7 +82,7 @@ export default function WishlistPage() {
                       </p>
                     )}
                     <p className="text-sm font-medium mt-2">
-                      {formatPrice(item.priceCents)}
+                      <PriceDisplay cents={item.priceCents} />
                     </p>
                   </div>
                 </Link>

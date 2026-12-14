@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { Search, X, ArrowRight } from "lucide-react";
 import { useShopStore } from "@/store/useShopStore";
-import { formatPrice } from "@/lib/currency";
+import { PriceDisplay } from "./PriceDisplay";
 
 interface SearchResultItem {
   id: string;
@@ -174,7 +174,7 @@ export function SearchModal() {
                               {p.name}
                             </p>
                             <p className="text-xs font-medium mt-1">
-                              {formatPrice(p.priceCents)}
+                              <PriceDisplay cents={p.priceCents} />
                             </p>
                           </div>
                         </Link>

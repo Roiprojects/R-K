@@ -1,6 +1,6 @@
 import React from "react";
 import { prisma } from "@/lib/prisma";
-import { formatPrice } from "@/lib/currency";
+import { PriceDisplay } from "@/components/PriceDisplay";
 import { AdminRefundButton } from "@/components/AdminActionControls";
 import { AdminPaymentGatewaysClient } from "@/components/AdminPaymentGatewaysClient";
 
@@ -52,7 +52,7 @@ export default async function AdminPaymentsPage() {
                   <td className="p-4 font-medium">{p.order.orderNumber}</td>
                   <td className="p-4 uppercase">{p.provider}</td>
                   <td className="p-4 font-mono">{p.providerRef}</td>
-                  <td className="p-4 font-medium">{formatPrice(p.amountCents)}</td>
+                  <td className="p-4 font-medium"><PriceDisplay cents={p.amountCents} /></td>
                   <td className="p-4">{p.status}</td>
                   <td className="p-4">
                     <AdminRefundButton
@@ -76,7 +76,7 @@ export default async function AdminPaymentsPage() {
                 <span>
                   {r.order.orderNumber} — {r.reason} (by {r.processedBy})
                 </span>
-                <span className="font-medium">{formatPrice(r.amountCents)}</span>
+                <span className="font-medium"><PriceDisplay cents={r.amountCents} /></span>
               </li>
             ))}
           </ul>

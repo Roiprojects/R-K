@@ -1,6 +1,6 @@
 import React from "react";
 import { prisma } from "@/lib/prisma";
-import { formatPrice } from "@/lib/currency";
+import { PriceDisplay } from "@/components/PriceDisplay";
 
 export const dynamic = "force-dynamic";
 
@@ -27,11 +27,11 @@ export default async function AdminAnalyticsPage() {
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
         <div className="bg-white border border-[#E5DFD5] p-6">
           <p className="text-[11px] uppercase tracking-[0.2em] text-[#5C534A]">Gross Paid Sales</p>
-          <p className="font-display text-3xl mt-2">{formatPrice(grossRevenue)}</p>
+          <p className="font-display text-3xl mt-2"><PriceDisplay cents={grossRevenue} /></p>
         </div>
         <div className="bg-white border border-[#E5DFD5] p-6">
           <p className="text-[11px] uppercase tracking-[0.2em] text-[#5C534A]">Average Order Value</p>
-          <p className="font-display text-3xl mt-2">{formatPrice(avgOrderValue)}</p>
+          <p className="font-display text-3xl mt-2"><PriceDisplay cents={avgOrderValue} /></p>
         </div>
         <div className="bg-white border border-[#E5DFD5] p-6">
           <p className="text-[11px] uppercase tracking-[0.2em] text-[#5C534A]">Units in Inventory</p>

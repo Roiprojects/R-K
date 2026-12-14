@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, Edit2, Trash2, X, Search } from "lucide-react";
 import { formatPrice } from "@/lib/currency";
+import { PriceDisplay } from "./PriceDisplay";
 
 interface AdminProductItem {
   id: string;
@@ -309,7 +310,7 @@ export function AdminProductsManager({
               <th className="p-3.5">Product / Accessory</th>
               <th className="p-3.5">Brand / Sub-Brand</th>
               <th className="p-3.5">Category</th>
-              <th className="p-3.5">USD Price (INR Est.)</th>
+              <th className="p-3.5">Active Regional Price (Base USD)</th>
               <th className="p-3.5">Variants &amp; Stock</th>
               <th className="p-3.5">Actions</th>
             </tr>
@@ -317,10 +318,6 @@ export function AdminProductsManager({
           <tbody className="divide-y divide-[#E5DFD5]">
             {filtered.map((p) => {
               const totalStock = p.variants.reduce((s, v) => s + v.stock, 0);
-              const inrRegion = regions.find((r) => r.currencyCode === "INR");
-              const inrEst = p.priceOverrides?.INR
-                ? Math.round(p.priceOverrides.INR / 100)
-                : Math.round((p.priceCents / 100) * (inrRegion?.exchangeRate || 84.5));
               return (
                 <tr key={p.id} className="hover:bg-[#FAF8F5]/60">
                   <td className="p-3.5">
@@ -335,9 +332,11 @@ export function AdminProductsManager({
                   </td>
                   <td className="p-3.5 text-[#5C534A]">{p.category.fullPath}</td>
                   <td className="p-3.5">
-                    <p className="font-medium">{formatPrice(p.priceCents)}</p>
+                    <p className="font-medium text-sm text-[#191511]">
+                      <PriceDisplay cents={p.priceCents} overrides={p.priceOverrides} />
+                    </p>
                     <p className="text-[11px] text-[#B69A60]">
-                      ₹{inrEst.toLocaleString("en-IN")}
+                      Base: {formatPrice(p.priceCents)}
                     </p>
                   </td>
                   <td className="p-3.5">

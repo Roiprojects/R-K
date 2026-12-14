@@ -23,6 +23,7 @@ import {
   LogOut,
 } from "lucide-react";
 import { BrandLogo } from "./BrandLogo";
+import { RegionSelector } from "./RegionSelector";
 import { cn } from "@/lib/currency";
 
 const ADMIN_MODULES = [
@@ -63,6 +64,12 @@ export function AdminSidebar({ adminEmail }: { adminEmail: string }) {
           Master Backend Portal
         </p>
         <p className="text-[11px] text-[#A79B8B] truncate mt-0.5">{adminEmail}</p>
+        <div className="mt-4 pt-3 border-t border-[#FAF8F5]/10">
+          <p className="text-[9px] uppercase tracking-[0.2em] text-[#A79B8B] mb-1.5">
+            Active Country &amp; Currency
+          </p>
+          <RegionSelector isDarkHeader={true} align="left" />
+        </div>
       </div>
 
       <nav className="flex-1 p-3 space-y-0.5 overflow-y-auto">

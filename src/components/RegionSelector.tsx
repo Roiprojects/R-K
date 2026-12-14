@@ -5,7 +5,13 @@ import { Globe, Check, ChevronDown } from "lucide-react";
 import { useLocaleStore } from "@/store/useLocaleStore";
 import { cn } from "@/lib/currency";
 
-export function RegionSelector({ isDarkHeader = false }: { isDarkHeader?: boolean }) {
+export function RegionSelector({
+  isDarkHeader = false,
+  align = "right",
+}: {
+  isDarkHeader?: boolean;
+  align?: "left" | "right";
+}) {
   const { regions, activeCountryCode, setRegions, setCountryCode, getActiveRegion } =
     useLocaleStore();
   const [open, setOpen] = useState(false);
@@ -58,7 +64,12 @@ export function RegionSelector({ isDarkHeader = false }: { isDarkHeader?: boolea
       </button>
 
       {open && (
-        <div className="absolute right-0 mt-2 w-72 border border-[#E5DFD5] bg-[#FAF8F5] text-[#191511] shadow-2xl z-50">
+        <div
+          className={cn(
+            "absolute mt-2 w-72 border border-[#E5DFD5] bg-[#FAF8F5] text-[#191511] shadow-2xl z-50",
+            align === "left" ? "left-0" : "right-0"
+          )}
+        >
           <div className="border-b border-[#E5DFD5] bg-white px-4 py-3">
             <p className="text-[10px] uppercase tracking-[0.22em] text-[#B69A60] font-semibold">
               Country · Language · Currency

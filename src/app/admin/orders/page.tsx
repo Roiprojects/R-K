@@ -1,6 +1,6 @@
 import React from "react";
 import { prisma } from "@/lib/prisma";
-import { formatPrice } from "@/lib/currency";
+import { PriceDisplay } from "@/components/PriceDisplay";
 import { AdminOrderStatusControl } from "@/components/AdminActionControls";
 
 export const dynamic = "force-dynamic";
@@ -41,7 +41,7 @@ export default async function AdminOrdersPage() {
                   </span>
                 </td>
                 <td className="p-4">{o.items.length} piece(s)</td>
-                <td className="p-4 font-medium">{formatPrice(o.totalCents)}</td>
+                <td className="p-4 font-medium"><PriceDisplay cents={o.totalCents} /></td>
                 <td className="p-4">{o.paymentStatus}</td>
                 <td className="p-4">
                   <AdminOrderStatusControl

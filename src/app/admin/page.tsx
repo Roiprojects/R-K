@@ -1,7 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
-import { formatPrice } from "@/lib/currency";
+import { PriceDisplay } from "@/components/PriceDisplay";
 
 export const dynamic = "force-dynamic";
 
@@ -34,7 +34,9 @@ export default async function AdminDashboardPage() {
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
         <div className="bg-white border border-[#E5DFD5] p-6">
           <p className="text-[11px] uppercase tracking-[0.2em] text-[#5C534A]">Paid Revenue</p>
-          <p className="font-display text-3xl mt-2">{formatPrice(paidRevenueCents)}</p>
+          <p className="font-display text-3xl mt-2">
+            <PriceDisplay cents={paidRevenueCents} />
+          </p>
         </div>
         <div className="bg-white border border-[#E5DFD5] p-6">
           <p className="text-[11px] uppercase tracking-[0.2em] text-[#5C534A]">Total Orders</p>
@@ -68,7 +70,9 @@ export default async function AdminDashboardPage() {
                     {o.shippingName} &middot; {o.status} ({o.paymentStatus})
                   </p>
                 </div>
-                <span className="font-medium">{formatPrice(o.totalCents)}</span>
+                <span className="font-medium">
+                  <PriceDisplay cents={o.totalCents} />
+                </span>
               </div>
             ))}
           </div>
