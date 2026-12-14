@@ -78,7 +78,11 @@ export function RegionSelector({
               Prices convert instantly across the entire boutique.
             </p>
           </div>
-          <div className="max-h-72 overflow-y-auto divide-y divide-[#E5DFD5]/60">
+          <div
+            data-lenis-prevent
+            onWheel={(e) => e.stopPropagation()}
+            className="max-h-72 overflow-y-auto overscroll-contain divide-y divide-[#E5DFD5]/60"
+          >
             {regions.map((r) => {
               const selected = r.countryCode === activeCountryCode;
               return (

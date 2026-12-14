@@ -373,7 +373,11 @@ export function AdminProductsManager({
 
       {/* Full Product & Accessories Editor Modal */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center bg-[#0B0B0B]/70 p-4 sm:p-8 overflow-y-auto">
+        <div
+          data-lenis-prevent
+          onWheel={(e) => e.stopPropagation()}
+          className="fixed inset-0 z-50 flex items-start justify-center bg-[#0B0B0B]/70 p-4 sm:p-8 overflow-y-auto overscroll-contain"
+        >
           <div className="w-full max-w-4xl bg-[#FAF8F5] border border-[#D4BE8C]/50 shadow-2xl my-6">
             <div className="flex items-center justify-between bg-[#0B0B0B] text-[#FAF8F5] px-6 py-4">
               <div>

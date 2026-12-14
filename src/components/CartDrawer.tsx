@@ -86,7 +86,11 @@ export function CartDrawer() {
             )}
 
             {/* Items */}
-            <div className="flex-1 overflow-y-auto px-6 py-6">
+            <div
+              data-lenis-prevent
+              onWheel={(e) => e.stopPropagation()}
+              className="flex-1 overflow-y-auto overscroll-contain px-6 py-6"
+            >
               {cart.length === 0 ? (
                 <div className="flex h-full flex-col items-center justify-center text-center py-12">
                   <ShoppingBag className="h-10 w-10 text-[#A79B8B] stroke-[1.2]" />
