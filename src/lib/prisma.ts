@@ -4,6 +4,11 @@ import {
   MemoryStore,
   UserRecord,
   AddressRecord,
+  BrandRecord,
+  SubBrandRecord,
+  AttributeRecord,
+  RegionConfigRecord,
+  PaymentGatewayRecord,
   CategoryRecord,
   ProductRecord,
   ProductVariantRecord,
@@ -24,6 +29,11 @@ import {
   AuditLogRecord,
 } from "./seed-data";
 
+export type HydratedBrand = BrandRecord & {
+  subBrands: SubBrandRecord[];
+  _count: { products: number };
+};
+
 export type HydratedCategory = CategoryRecord & {
   parent?: HydratedCategory | null;
   children: HydratedCategory[];
@@ -32,6 +42,8 @@ export type HydratedCategory = CategoryRecord & {
 
 export type HydratedProduct = ProductRecord & {
   category: CategoryRecord;
+  brand?: BrandRecord | null;
+  subBrand?: SubBrandRecord | null;
   images: ProductImageRecord[];
   variants: ProductVariantRecord[];
   reviews: ReviewRecord[];
@@ -207,7 +219,29 @@ function hydrate(record: any, modelName: string, args: any, store: MemoryStore):
       }
     }
 
+    if (modelName === "brand") {
+      if (include.subBrands) {
+        result.subBrands = store.subBrands.filter((sb) => sb.brandId === record.id);
+      }
+      if (include._count?.select?.products) {
+        result._count = {
+          ...(result._count || {}),
+          products: store.products.filter((p) => p.brandId === record.id).length,
+        };
+      }
+    }
+
     if (modelName === "product") {
+      if (include.brand) {
+        result.brand = record.brandId
+          ? store.brands.find((b) => b.id === record.brandId) || null
+          : null;
+      }
+      if (include.subBrand) {
+        result.subBrand = record.subBrandId
+          ? store.subBrands.find((sb) => sb.id === record.subBrandId) || null
+          : null;
+      }
       if (include.category) {
         const cat = store.categories.find((c) => c.id === record.categoryId) || null;
         result.category =
@@ -427,6 +461,10 @@ function createModelDelegate<K extends keyof MemoryStore, R = any>(
         record.subtitle = record.subtitle ?? null;
         record.materials = record.materials ?? null;
         record.careInstructions = record.careInstructions ?? null;
+        record.specifications = record.specifications ?? [];
+        record.priceOverrides = record.priceOverrides ?? {};
+        record.brandId = record.brandId ?? null;
+        record.subBrandId = record.subBrandId ?? null;
       }
       if (modelName === "coupon") {
         record.usedCount = record.usedCount ?? 0;
@@ -540,6 +578,11 @@ function createModelDelegate<K extends keyof MemoryStore, R = any>(
 const prismaFacade = {
   user: createModelDelegate<"users", HydratedUser>("users", "user"),
   address: createModelDelegate<"addresses", AddressRecord>("addresses", "address"),
+  brand: createModelDelegate<"brands", HydratedBrand>("brands", "brand"),
+  subBrand: createModelDelegate<"subBrands", SubBrandRecord>("subBrands", "subBrand"),
+  attribute: createModelDelegate<"attributes", AttributeRecord>("attributes", "attribute"),
+  region: createModelDelegate<"regions", RegionConfigRecord>("regions", "region"),
+  paymentGateway: createModelDelegate<"paymentGateways", PaymentGatewayRecord>("paymentGateways", "paymentGateway"),
   category: createModelDelegate<"categories", HydratedCategory>("categories", "category"),
   product: createModelDelegate<"products", HydratedProduct>("products", "product"),
   productVariant: createModelDelegate<"productVariants", HydratedVariant>("productVariants", "productVariant"),

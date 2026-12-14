@@ -5,8 +5,9 @@ import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { Heart, Plus } from "lucide-react";
-import { formatPrice, cn } from "@/lib/currency";
+import { cn } from "@/lib/currency";
 import { useShopStore } from "@/store/useShopStore";
+import { PriceDisplay } from "./PriceDisplay";
 
 export interface ProductCardData {
   id: string;
@@ -14,6 +15,7 @@ export interface ProductCardData {
   slug: string;
   subtitle?: string | null;
   priceCents: number;
+  priceOverrides?: Record<string, number>;
   isNewArrival?: boolean;
   isBestseller?: boolean;
   category?: { name: string; fullPath?: string };
@@ -185,7 +187,7 @@ export function ProductCard({
               isLight ? "text-[#191511]" : "text-[#D4BE8C]"
             )}
           >
-            {formatPrice(product.priceCents)}
+            <PriceDisplay cents={product.priceCents} overrides={product.priceOverrides} />
           </span>
         </div>
 

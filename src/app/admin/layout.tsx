@@ -18,7 +18,7 @@ export default async function AdminLayout({
 }) {
   const admin = await requireAdmin();
   if (!admin) {
-    redirect("/login");
+    redirect("/admin-login");
   }
 
   return (

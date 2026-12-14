@@ -1,64 +1,48 @@
 import React from "react";
 import { prisma } from "@/lib/prisma";
-import { formatPrice } from "@/lib/currency";
-import {
-  AdminCreateProductForm,
-  AdminToggleProductButton,
-} from "@/components/AdminActionControls";
+import { AdminProductsManager } from "@/components/AdminProductsManager";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminProductsPage() {
-  const [products, categories] = await Promise.all([
+  const [products, categories, brands, attributes, regions] = await Promise.all([
     prisma.product.findMany({
-      include: { category: true, variants: true },
+      include: { category: true, brand: true, subBrand: true, variants: true, images: true },
       orderBy: { createdAt: "desc" },
     }),
-    prisma.category.findMany({ where: { level: 2 }, orderBy: { fullPath: "asc" } }),
+    prisma.category.findMany({ orderBy: { fullPath: "asc" } }),
+    prisma.brand.findMany({ include: { subBrands: true }, orderBy: { name: "asc" } }),
+    prisma.attribute.findMany({ where: { isActive: true } }),
+    prisma.region.findMany({ where: { isActive: true } }),
   ]);
 
+  const colorAttrs = attributes
+    .filter((a) => a.type === "COLOR")
+    .map((a) => ({ name: a.name, value: a.value }));
+  const sizeAttrs = attributes
+    .filter((a) => a.type === "SIZE")
+    .map((a) => ({ name: a.name, value: a.value, departmentSlug: a.departmentSlug }));
+
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <div>
-        <p className="eyebrow text-[#B69A60]">02 · Catalogue</p>
-        <h1 className="heading-section mt-1">Product Management</h1>
+        <p className="eyebrow text-[#B69A60]">02 · Catalogue &amp; Accessories</p>
+        <h1 className="heading-section mt-1">Products &amp; Accessories Manager</h1>
+        <p className="text-xs text-[#5C534A] mt-1">
+          Includes 12 flagship luxury pieces + 20 Testing products (5 per brand across all
+          departments &amp; accessories). Click Edit on any product to adjust multi-currency
+          pricing, variants, or specifications.
+        </p>
       </div>
 
-      <AdminCreateProductForm categories={categories} />
-
-      <div className="bg-white border border-[#E5DFD5] overflow-x-auto">
-        <table className="w-full text-left text-xs">
-          <thead>
-            <tr className="border-b border-[#E5DFD5] bg-[#FAF8F5] uppercase tracking-[0.16em] text-[#5C534A]">
-              <th className="p-4">Piece</th>
-              <th className="p-4">SKU</th>
-              <th className="p-4">Category</th>
-              <th className="p-4">Price</th>
-              <th className="p-4">Total Stock</th>
-              <th className="p-4">Status</th>
-              <th className="p-4">Action</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-[#E5DFD5]">
-            {products.map((p) => {
-              const totalStock = p.variants.reduce((s, v) => s + v.stock, 0);
-              return (
-                <tr key={p.id}>
-                  <td className="p-4 font-medium text-sm">{p.name}</td>
-                  <td className="p-4 font-mono">{p.sku}</td>
-                  <td className="p-4 text-[#5C534A]">{p.category.fullPath}</td>
-                  <td className="p-4 font-medium">{formatPrice(p.priceCents)}</td>
-                  <td className="p-4">{totalStock} ({p.variants.length} variants)</td>
-                  <td className="p-4">{p.isActive ? "Active" : "Hidden"}</td>
-                  <td className="p-4">
-                    <AdminToggleProductButton id={p.id} isActive={p.isActive} />
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+      <AdminProductsManager
+        products={products}
+        categories={categories}
+        brands={brands}
+        colorAttrs={colorAttrs}
+        sizeAttrs={sizeAttrs}
+        regions={regions}
+      />
     </div>
   );
 }

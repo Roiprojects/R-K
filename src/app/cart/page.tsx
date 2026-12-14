@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { Plus, Minus, Trash2, ArrowRight, Tag, ShoppingBag } from "lucide-react";
 import { useShopStore } from "@/store/useShopStore";
-import { formatPrice } from "@/lib/currency";
+import { PriceDisplay } from "@/components/PriceDisplay";
 
 export default function CartPage() {
   const { cart, updateQuantity, removeFromCart, couponCode, setCouponCode } = useShopStore();
@@ -100,7 +100,7 @@ export default function CartPage() {
                         </p>
                       </div>
                       <p className="text-base font-medium">
-                        {formatPrice(item.priceCents * item.quantity)}
+                        <PriceDisplay cents={item.priceCents * item.quantity} />
                       </p>
                     </div>
 
@@ -174,18 +174,18 @@ export default function CartPage() {
               <div className="space-y-3 border-y border-[#E5DFD5] py-5 text-sm">
                 <div className="flex justify-between text-[#5C534A]">
                   <span>Subtotal</span>
-                  <span>{formatPrice(subtotal)}</span>
+                  <span><PriceDisplay cents={subtotal} /></span>
                 </div>
                 {discountCents > 0 && (
                   <div className="flex justify-between text-[#50382B]">
                     <span>Privilege Discount ({couponCode})</span>
-                    <span>−{formatPrice(discountCents)}</span>
+                    <span>−<PriceDisplay cents={discountCents} /></span>
                   </div>
                 )}
                 <div className="flex justify-between text-[#5C534A]">
                   <span>Estimated Shipping</span>
                   <span>
-                    {estimatedShipping === 0 ? "Complimentary" : formatPrice(estimatedShipping)}
+                    {estimatedShipping === 0 ? "Complimentary" : <PriceDisplay cents={estimatedShipping} />}
                   </span>
                 </div>
               </div>
@@ -194,7 +194,7 @@ export default function CartPage() {
                 <span className="text-xs uppercase tracking-[0.2em] font-medium">
                   Estimated Total
                 </span>
-                <span className="font-display text-2xl">{formatPrice(total)}</span>
+                <span className="font-display text-2xl"><PriceDisplay cents={total} /></span>
               </div>
 
               <Link

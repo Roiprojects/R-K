@@ -6,7 +6,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Lock, AlertCircle, RotateCcw, ArrowRight } from "lucide-react";
 import { useShopStore } from "@/store/useShopStore";
-import { formatPrice } from "@/lib/currency";
+import { PriceDisplay } from "./PriceDisplay";
 
 interface ShippingMethodOption {
   id: string;
@@ -336,7 +336,7 @@ export function CheckoutClient({
                         </div>
                       </div>
                       <span className="text-sm font-medium shrink-0">
-                        {isFree ? "Complimentary" : formatPrice(method.rateCents)}
+                        {isFree ? "Complimentary" : <PriceDisplay cents={method.rateCents} />}
                       </span>
                     </label>
                   );
@@ -407,7 +407,7 @@ export function CheckoutClient({
                     </p>
                   </div>
                   <span className="text-sm font-medium">
-                    {formatPrice(item.priceCents * item.quantity)}
+                    <PriceDisplay cents={item.priceCents * item.quantity} />
                   </span>
                 </li>
               ))}
@@ -416,7 +416,7 @@ export function CheckoutClient({
             <div className="space-y-2.5 border-y border-[#E5DFD5] py-4 text-sm">
               <div className="flex justify-between text-[#5C534A]">
                 <span>Subtotal</span>
-                <span>{formatPrice(subtotal)}</span>
+                <span><PriceDisplay cents={subtotal} /></span>
               </div>
               {couponCode && (
                 <div className="flex justify-between text-[#50382B]">
@@ -427,7 +427,7 @@ export function CheckoutClient({
               <div className="flex justify-between text-[#5C534A]">
                 <span>Shipping</span>
                 <span>
-                  {shippingCents === 0 ? "Complimentary" : formatPrice(shippingCents)}
+                  {shippingCents === 0 ? "Complimentary" : <PriceDisplay cents={shippingCents} />}
                 </span>
               </div>
             </div>
@@ -436,7 +436,7 @@ export function CheckoutClient({
               <span className="text-xs uppercase tracking-[0.2em] font-medium">
                 Estimated Total
               </span>
-              <span className="font-display text-2xl">{formatPrice(estimatedTotal)}</span>
+              <span className="font-display text-2xl"><PriceDisplay cents={estimatedTotal} /></span>
             </div>
 
             <button

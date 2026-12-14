@@ -16,8 +16,10 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { BrandLogo } from "./BrandLogo";
+import { RegionSelector } from "./RegionSelector";
 import { MEGA_MENU_DEPARTMENTS, DepartmentNav } from "@/lib/navigation";
 import { useShopStore } from "@/store/useShopStore";
+import { useLocaleStore } from "@/store/useLocaleStore";
 import { cn } from "@/lib/currency";
 
 export function Header() {
@@ -33,6 +35,17 @@ export function Header() {
   const closeTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const { cart, wishlist, openCart, openSearch } = useShopStore();
+  const t = useLocaleStore((s) => s.t);
+  const activeCountryCode = useLocaleStore((s) => s.activeCountryCode);
+  void activeCountryCode;
+
+  const deptLabelKey: Record<string, string> = {
+    clothing: "clothing",
+    footwear: "footwear",
+    "leather-goods": "leatherGoods",
+    textiles: "textiles",
+    accessories: "accessories",
+  };
 
   useEffect(() => {
     setMounted(true);
@@ -123,7 +136,7 @@ export function Header() {
             onMouseEnter={() => setActiveDept(null)}
             className="nav-link-underline whitespace-nowrap text-[10.5px] xl:text-[11px] uppercase tracking-[0.14em] xl:tracking-[0.2em] font-medium py-2"
           >
-            NEW ARRIVALS
+            {mounted ? t("newArrivals") : "NEW ARRIVALS"}
           </Link>
 
           {MEGA_MENU_DEPARTMENTS.map((dept) => (
@@ -139,7 +152,7 @@ export function Header() {
                   activeDept?.slug === dept.slug && "text-[#B69A60]"
                 )}
               >
-                {dept.name}
+                {mounted && deptLabelKey[dept.slug] ? t(deptLabelKey[dept.slug]) : dept.name}
                 <ChevronDown
                   className={cn(
                     "h-3 w-3 opacity-60 transition-transform duration-200",
@@ -155,12 +168,15 @@ export function Header() {
             onMouseEnter={() => setActiveDept(null)}
             className="nav-link-underline whitespace-nowrap text-[10.5px] xl:text-[11px] uppercase tracking-[0.14em] xl:tracking-[0.2em] font-medium py-2"
           >
-            COLLECTIONS
+            {mounted ? t("collections") : "COLLECTIONS"}
           </Link>
         </nav>
 
         {/* Header Utility Navigation */}
         <div className="flex items-center gap-1 sm:gap-2 xl:gap-3 shrink-0">
+          <div className="hidden md:block">
+            <RegionSelector isDarkHeader={useDarkHeader} />
+          </div>
           <button
             type="button"
             onClick={openSearch}
@@ -308,6 +324,12 @@ export function Header() {
               </div>
 
               <div className="flex-1 overflow-y-auto px-5 py-6 space-y-2">
+                <div className="pb-4 border-b border-[#E5DFD5]">
+                  <p className="text-[10px] uppercase tracking-[0.2em] text-[#B69A60] mb-2">
+                    Country · Language · Currency
+                  </p>
+                  <RegionSelector isDarkHeader={false} />
+                </div>
                 <Link
                   href="/shop/new-arrivals"
                   className="block py-3 text-xs uppercase tracking-[0.22em] font-medium border-b border-[#E5DFD5]"

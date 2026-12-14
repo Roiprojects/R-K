@@ -15,9 +15,10 @@ import {
   X,
   Star,
 } from "lucide-react";
-import { formatPrice, cn } from "@/lib/currency";
+import { cn } from "@/lib/currency";
 import { useShopStore } from "@/store/useShopStore";
 import { ProductCard, ProductCardData } from "./ProductCard";
+import { PriceDisplay } from "./PriceDisplay";
 
 interface ProductDetailProps {
   product: {
@@ -29,7 +30,9 @@ interface ProductDetailProps {
     description: string;
     materials: string | null;
     careInstructions: string | null;
+    specifications?: { key: string; value: string }[];
     priceCents: number;
+    priceOverrides?: Record<string, number>;
     category: { name: string; fullPath: string };
     images: { id: string; url: string; alt: string }[];
     variants: {
@@ -236,7 +239,7 @@ export function ProductDetailClient({ product, relatedProducts }: ProductDetailP
               )}
               <div className="mt-4 flex items-baseline justify-between">
                 <p className="font-display text-3xl text-[#191511]">
-                  {formatPrice(activePrice)}
+                  <PriceDisplay cents={activePrice} overrides={product.priceOverrides} />
                 </p>
                 <span className="text-[11px] uppercase tracking-[0.18em] text-[#5C534A]">
                   SKU: {activeVariant?.sku || product.sku}
@@ -404,6 +407,14 @@ export function ProductDetailClient({ product, relatedProducts }: ProductDetailP
                   key: "description",
                   title: "Description & Craft",
                   content: product.description,
+                },
+                {
+                  key: "specs",
+                  title: "Product Specifications",
+                  content:
+                    product.specifications && product.specifications.length > 0
+                      ? product.specifications.map((s) => `${s.key}: ${s.value}`).join("\n")
+                      : "Specifications configurable in the Admin Panel.",
                 },
                 {
                   key: "materials",

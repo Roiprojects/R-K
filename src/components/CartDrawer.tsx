@@ -6,7 +6,7 @@ import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import { X, Plus, Minus, Trash2, ShoppingBag, ArrowRight } from "lucide-react";
 import { useShopStore } from "@/store/useShopStore";
-import { formatPrice } from "@/lib/currency";
+import { PriceDisplay } from "./PriceDisplay";
 
 const FREE_SHIPPING_THRESHOLD = 25000;
 
@@ -70,7 +70,7 @@ export function CartDrawer() {
                     <>
                       Add{" "}
                       <span className="font-semibold">
-                        {formatPrice(remainingForFreeShipping)}
+                        <PriceDisplay cents={remainingForFreeShipping} />
                       </span>{" "}
                       more for complimentary standard shipping.
                     </>
@@ -174,7 +174,7 @@ export function CartDrawer() {
                             </button>
                           </div>
                           <span className="text-sm font-medium">
-                            {formatPrice(item.priceCents * item.quantity)}
+                            <PriceDisplay cents={item.priceCents * item.quantity} />
                           </span>
                         </div>
                       </div>
@@ -192,7 +192,7 @@ export function CartDrawer() {
                     Estimated Subtotal
                   </span>
                   <span className="font-display text-xl font-medium">
-                    {formatPrice(subtotal)}
+                    <PriceDisplay cents={subtotal} />
                   </span>
                 </div>
                 <p className="text-[11px] text-[#5C534A]">

@@ -29,6 +29,62 @@ export interface AddressRecord {
   updatedAt: Date;
 }
 
+export interface BrandRecord {
+  id: string;
+  name: string;
+  slug: string;
+  description: string;
+  origin: string;
+  isActive: boolean;
+  createdAt: Date;
+}
+
+export interface SubBrandRecord {
+  id: string;
+  brandId: string;
+  name: string;
+  slug: string;
+  description: string;
+  isActive: boolean;
+  createdAt: Date;
+}
+
+export interface AttributeRecord {
+  id: string;
+  type: "COLOR" | "SIZE" | "MATERIAL" | "SPEC_KEY";
+  name: string;
+  value: string; // e.g. hex code for COLOR, or display value
+  departmentSlug: string; // "all" | "clothing" | "footwear" | "leather-goods" | "textiles" | "accessories"
+  isActive: boolean;
+}
+
+export interface RegionConfigRecord {
+  id: string;
+  countryCode: string; // "US", "IN", "GB", "FR", "AE", "JP", etc.
+  countryName: string;
+  languageCode: string; // "en", "hi", "fr", "it", "ar", "ja", "de"
+  languageLabel: string;
+  currencyCode: string; // "USD", "INR", "GBP", "EUR", "AED", "JPY", "CAD", "AUD"
+  currencySymbol: string;
+  exchangeRate: number; // Multiplier from USD (e.g. 1.0 for USD, 84.5 for INR)
+  flag: string;
+  isDefault: boolean;
+  isActive: boolean;
+}
+
+export interface PaymentGatewayRecord {
+  id: string;
+  code: string; // "stripe" | "razorpay" | "paypal" | "sandbox" | "cod"
+  name: string;
+  mode: "SANDBOX" | "LIVE";
+  isActive: boolean;
+  publicKey: string;
+  secretKeyMasked: string;
+  webhookSecretMasked: string;
+  supportedCurrencies: string;
+  description: string;
+}
+
 export interface CategoryRecord {
   id: string;
   name: string;
@@ -45,6 +101,11 @@ export interface CategoryRecord {
   updatedAt: Date;
 }
 
+export interface ProductSpecItem {
+  key: string;
+  value: string;
+}
+
 export interface ProductRecord {
   id: string;
   name: string;
@@ -54,8 +115,12 @@ export interface ProductRecord {
   description: string;
   materials: string | null;
   careInstructions: string | null;
-  priceCents: number;
+  specifications: ProductSpecItem[];
+  priceCents: number; // Base price in USD cents
+  priceOverrides: Record<string, number>; // Optional currency code -> minor units override (e.g. INR: 7499000)
   compareAtCents: number | null;
+  brandId: string | null;
+  subBrandId: string | null;
   isFeatured: boolean;
   isNewArrival: boolean;
   isBestseller: boolean;
@@ -266,6 +331,11 @@ export interface AuditLogRecord {
 export interface MemoryStore {
   users: UserRecord[];
   addresses: AddressRecord[];
+  brands: BrandRecord[];
+  subBrands: SubBrandRecord[];
+  attributes: AttributeRecord[];
+  regions: RegionConfigRecord[];
+  paymentGateways: PaymentGatewayRecord[];
   categories: CategoryRecord[];
   products: ProductRecord[];
   productVariants: ProductVariantRecord[];
@@ -494,9 +564,9 @@ const DEPARTMENT_HIERARCHY = [
 ];
 
 export function createInitialStore(): MemoryStore {
-  const now = new Date("2026-11-29T10:00:00Z");
+  const now = new Date("2026-12-01T10:00:00Z");
 
-  // Users (pre-hashed demo credentials)
+  // 1. Users
   const adminUser: UserRecord = {
     id: "user_admin_1",
     email: "admin@rkatelier.com",
@@ -540,7 +610,178 @@ export function createInitialStore(): MemoryStore {
     },
   ];
 
-  // Categories
+  // 2. Brands & Sub-Brands
+  const brands: BrandRecord[] = [
+    {
+      id: "brand_1",
+      name: "R & K Atelier",
+      slug: "rk-atelier",
+      description: "Flagship luxury leather goods, outerwear, and couture silhouettes.",
+      origin: "Flagship Maison",
+      isActive: true,
+      createdAt: now,
+    },
+    {
+      id: "brand_2",
+      name: "R & K Noir",
+      slug: "rk-noir",
+      description: "Architectural eveningwear, obsidian calfskin footwear, and nocturnal capsules.",
+      origin: "Noir Studio",
+      isActive: true,
+      createdAt: now,
+    },
+    {
+      id: "brand_3",
+      name: "R & K Heritage",
+      slug: "rk-heritage",
+      description: "Saddle-stitched travel carryalls, belts, and enduring small leather goods.",
+      origin: "Heritage Workshop",
+      isActive: true,
+      createdAt: now,
+    },
+    {
+      id: "brand_4",
+      name: "R & K Casa",
+      slug: "rk-casa",
+      description: "Mulberry silk textiles, cashmere throws, and sculptural gold accessories.",
+      origin: "Casa Loom",
+      isActive: true,
+      createdAt: now,
+    },
+  ];
+
+  const subBrands: SubBrandRecord[] = [
+    { id: "sub_1", brandId: "brand_1", name: "Atelier Couture", slug: "atelier-couture", description: "Signature leather outerwear & handbags", isActive: true, createdAt: now },
+    { id: "sub_2", brandId: "brand_1", name: "Atelier Essentials", slug: "atelier-essentials", description: "Daily luxury wardrobe foundations", isActive: true, createdAt: now },
+    { id: "sub_3", brandId: "brand_2", name: "Noir After Midnight", slug: "noir-after-midnight", description: "Limited evening silhouettes", isActive: true, createdAt: now },
+    { id: "sub_4", brandId: "brand_2", name: "Noir Footwear", slug: "noir-footwear", description: "Sculpted calfskin boots & heels", isActive: true, createdAt: now },
+    { id: "sub_5", brandId: "brand_3", name: "Heritage Maroquinerie", slug: "heritage-maroquinerie", description: "Wallets, belts & structured totes", isActive: true, createdAt: now },
+    { id: "sub_6", brandId: "brand_3", name: "Heritage Travel", slug: "heritage-travel", description: "Duffels & cabin companions", isActive: true, createdAt: now },
+    { id: "sub_7", brandId: "brand_4", name: "Casa Textiles", slug: "casa-textiles", description: "Fine silk & cashmere home textiles", isActive: true, createdAt: now },
+    { id: "sub_8", brandId: "brand_4", name: "Casa Bijoux", slug: "casa-bijoux", description: "Brushed champagne-gold jewellery & accessories", isActive: true, createdAt: now },
+  ];
+
+  // 3. Global Attributes (Colors, Sizes, Materials, Spec Keys)
+  const attributes: AttributeRecord[] = [
+    // Colors
+    { id: "attr_c1", type: "COLOR", name: "Obsidian Black", value: "#0B0B0B", departmentSlug: "all", isActive: true },
+    { id: "attr_c2", type: "COLOR", name: "Espresso Brown", value: "#302018", departmentSlug: "all", isActive: true },
+    { id: "attr_c3", type: "COLOR", name: "Champagne Gold", value: "#D4BE8C", departmentSlug: "all", isActive: true },
+    { id: "attr_c4", type: "COLOR", name: "Warm Ivory", value: "#F3F0E9", departmentSlug: "all", isActive: true },
+    { id: "attr_c5", type: "COLOR", name: "Muted Taupe", value: "#A79B8B", departmentSlug: "all", isActive: true },
+    { id: "attr_c6", type: "COLOR", name: "Espresso Bronze", value: "#50382B", departmentSlug: "all", isActive: true },
+    { id: "attr_c7", type: "COLOR", name: "Midnight Navy", value: "#182236", departmentSlug: "all", isActive: true },
+    // Sizes
+    { id: "attr_s1", type: "SIZE", name: "XS", value: "XS", departmentSlug: "clothing", isActive: true },
+    { id: "attr_s2", type: "SIZE", name: "S", value: "S", departmentSlug: "clothing", isActive: true },
+    { id: "attr_s3", type: "SIZE", name: "M", value: "M", departmentSlug: "clothing", isActive: true },
+    { id: "attr_s4", type: "SIZE", name: "L", value: "L", departmentSlug: "clothing", isActive: true },
+    { id: "attr_s5", type: "SIZE", name: "XL", value: "XL", departmentSlug: "clothing", isActive: true },
+    { id: "attr_s6", type: "SIZE", name: "EU 37", value: "EU 37", departmentSlug: "footwear", isActive: true },
+    { id: "attr_s7", type: "SIZE", name: "EU 38", value: "EU 38", departmentSlug: "footwear", isActive: true },
+    { id: "attr_s8", type: "SIZE", name: "EU 39", value: "EU 39", departmentSlug: "footwear", isActive: true },
+    { id: "attr_s9", type: "SIZE", name: "EU 40", value: "EU 40", departmentSlug: "footwear", isActive: true },
+    { id: "attr_s10", type: "SIZE", name: "EU 41", value: "EU 41", departmentSlug: "footwear", isActive: true },
+    { id: "attr_s11", type: "SIZE", name: "EU 42", value: "EU 42", departmentSlug: "footwear", isActive: true },
+    { id: "attr_s12", type: "SIZE", name: "EU 43", value: "EU 43", departmentSlug: "footwear", isActive: true },
+    { id: "attr_s13", type: "SIZE", name: "One Size", value: "One Size", departmentSlug: "all", isActive: true },
+    { id: "attr_s14", type: "SIZE", name: "85 cm", value: "85 cm", departmentSlug: "leather-goods", isActive: true },
+    { id: "attr_s15", type: "SIZE", name: "95 cm", value: "95 cm", departmentSlug: "leather-goods", isActive: true },
+    { id: "attr_s16", type: "SIZE", name: "140 × 200 cm", value: "140 × 200 cm", departmentSlug: "textiles", isActive: true },
+    { id: "attr_s17", type: "SIZE", name: "2 Metres", value: "2 Metres", departmentSlug: "textiles", isActive: true },
+    // Materials
+    { id: "attr_m1", type: "MATERIAL", name: "Full-Grain Calfskin", value: "Full-Grain Calfskin", departmentSlug: "leather-goods", isActive: true },
+    { id: "attr_m2", type: "MATERIAL", name: "Supple Lambskin", value: "Supple Lambskin", departmentSlug: "clothing", isActive: true },
+    { id: "attr_m3", type: "MATERIAL", name: "Mulberry Silk Satin", value: "Mulberry Silk Satin", departmentSlug: "textiles", isActive: true },
+    { id: "attr_m4", type: "MATERIAL", name: "Cashmere & Silk Blend", value: "Cashmere & Silk Blend", departmentSlug: "textiles", isActive: true },
+    { id: "attr_m5", type: "MATERIAL", name: "Brushed Champagne Gold", value: "Brushed Champagne Gold", departmentSlug: "accessories", isActive: true },
+    // Spec Keys
+    { id: "attr_k1", type: "SPEC_KEY", name: "Composition", value: "Composition", departmentSlug: "all", isActive: true },
+    { id: "attr_k2", type: "SPEC_KEY", name: "Hardware", value: "Hardware", departmentSlug: "all", isActive: true },
+    { id: "attr_k3", type: "SPEC_KEY", name: "Dimensions / Fit", value: "Dimensions / Fit", departmentSlug: "all", isActive: true },
+    { id: "attr_k4", type: "SPEC_KEY", name: "Finish", value: "Finish", departmentSlug: "all", isActive: true },
+    { id: "attr_k5", type: "SPEC_KEY", name: "Packaging", value: "Packaging", departmentSlug: "all", isActive: true },
+  ];
+
+  // 4. Global Regions, Languages & Currencies (Admin Editable!)
+  const regions: RegionConfigRecord[] = [
+    { id: "reg_us", countryCode: "US", countryName: "United States", languageCode: "en", languageLabel: "English", currencyCode: "USD", currencySymbol: "$", exchangeRate: 1.0, flag: "US", isDefault: true, isActive: true },
+    { id: "reg_in", countryCode: "IN", countryName: "India", languageCode: "hi", languageLabel: "English / हिन्दी", currencyCode: "INR", currencySymbol: "₹", exchangeRate: 84.5, flag: "IN", isDefault: false, isActive: true },
+    { id: "reg_gb", countryCode: "GB", countryName: "United Kingdom", languageCode: "en", languageLabel: "English (UK)", currencyCode: "GBP", currencySymbol: "£", exchangeRate: 0.79, flag: "GB", isDefault: false, isActive: true },
+    { id: "reg_fr", countryCode: "FR", countryName: "France", languageCode: "fr", languageLabel: "Français", currencyCode: "EUR", currencySymbol: "€", exchangeRate: 0.92, flag: "FR", isDefault: false, isActive: true },
+    { id: "reg_it", countryCode: "IT", countryName: "Italy", languageCode: "it", languageLabel: "Italiano", currencyCode: "EUR", currencySymbol: "€", exchangeRate: 0.92, flag: "IT", isDefault: false, isActive: true },
+    { id: "reg_ae", countryCode: "AE", countryName: "United Arab Emirates", languageCode: "ar", languageLabel: "العربية / English", currencyCode: "AED", currencySymbol: "د.إ", exchangeRate: 3.67, flag: "AE", isDefault: false, isActive: true },
+    { id: "reg_jp", countryCode: "JP", countryName: "Japan", languageCode: "ja", languageLabel: "日本語", currencyCode: "JPY", currencySymbol: "¥", exchangeRate: 154.0, flag: "JP", isDefault: false, isActive: true },
+    { id: "reg_de", countryCode: "DE", countryName: "Germany", languageCode: "de", languageLabel: "Deutsch", currencyCode: "EUR", currencySymbol: "€", exchangeRate: 0.92, flag: "DE", isDefault: false, isActive: true },
+    { id: "reg_ca", countryCode: "CA", countryName: "Canada", languageCode: "en", languageLabel: "English / Français", currencyCode: "CAD", currencySymbol: "C$", exchangeRate: 1.39, flag: "CA", isDefault: false, isActive: true },
+    { id: "reg_au", countryCode: "AU", countryName: "Australia", languageCode: "en", languageLabel: "English (AU)", currencyCode: "AUD", currencySymbol: "A$", exchangeRate: 1.53, flag: "AU", isDefault: false, isActive: true },
+  ];
+
+  // 5. Payment Gateways (Admin Configurable!)
+  const paymentGateways: PaymentGatewayRecord[] = [
+    {
+      id: "gw_stripe",
+      code: "stripe",
+      name: "Stripe Global Payments",
+      mode: "SANDBOX",
+      isActive: true,
+      publicKey: "pk_test_rk_atelier_configured",
+      secretKeyMasked: "sk_test_••••••••••••9a2f",
+      webhookSecretMasked: "whsec_••••••••••••4c1e",
+      supportedCurrencies: "USD, EUR, GBP, CAD, AUD, JPY, AED",
+      description: "Cards, Apple Pay, Google Pay, and international multi-currency settlement.",
+    },
+    {
+      id: "gw_razorpay",
+      code: "razorpay",
+      name: "Razorpay (India & International)",
+      mode: "SANDBOX",
+      isActive: true,
+      publicKey: "rzp_test_rk_atelier_01",
+      secretKeyMasked: "rzp_sec_••••••••••••8b3d",
+      webhookSecretMasked: "whsec_rzp_••••••••••••",
+      supportedCurrencies: "INR, USD",
+      description: "UPI, Indian Credit/Debit Cards, NetBanking, and International Cards.",
+    },
+    {
+      id: "gw_paypal",
+      code: "paypal",
+      name: "PayPal Express",
+      mode: "SANDBOX",
+      isActive: false,
+      publicKey: "",
+      secretKeyMasked: "",
+      webhookSecretMasked: "",
+      supportedCurrencies: "USD, EUR, GBP, AUD, CAD",
+      description: "Global PayPal wallet checkout.",
+    },
+    {
+      id: "gw_sandbox",
+      code: "sandbox",
+      name: "Atelier Test Sandbox",
+      mode: "SANDBOX",
+      isActive: true,
+      publicKey: "sbx_public_demo",
+      secretKeyMasked: "sbx_internal_only",
+      webhookSecretMasked: "sbx_webhook",
+      supportedCurrencies: "ALL",
+      description: "Instant test checkout supporting Approved, Declined, and Cancelled payment simulations.",
+    },
+    {
+      id: "gw_cod",
+      code: "cod",
+      name: "White-Glove Cash on Delivery",
+      mode: "LIVE",
+      isActive: true,
+      publicKey: "N/A",
+      secretKeyMasked: "N/A",
+      webhookSecretMasked: "N/A",
+      supportedCurrencies: "INR, AED, USD",
+      description: "Pay upon insured atelier courier delivery for eligible regions.",
+    },
+  ];
+
+  // 6. Categories
   const categories: CategoryRecord[] = [];
   const catByPath = new Map<string, string>();
   let catSeq = 1;
@@ -613,7 +854,7 @@ export function createInitialStore(): MemoryStore {
     }
   }
 
-  // Products, Variants, Images
+  // 7. Products, Variants, Images
   const products: ProductRecord[] = [];
   const productVariants: ProductVariantRecord[] = [];
   const productImages: ProductImageRecord[] = [];
@@ -624,11 +865,19 @@ export function createInitialStore(): MemoryStore {
       name: "Atelier Leather Jacket",
       slug: "atelier-leather-jacket",
       sku: "RK-CL-001",
+      brandId: "brand_1",
+      subBrandId: "sub_1",
       subtitle: "Tailored obsidian lambskin silhouette",
       description:
         "Cut with architectural precision from supple full-grain obsidian leather. Designed with a clean minimal collar, concealed tonal fastenings, and a fluid satin lining for effortless drape across seasons.",
-      materials: "Full-grain leather exterior, satin lining (sample specification pending confirmation).",
-      careInstructions: "Specialist leather clean only. Store on a wide-shouldered wooden hanger away from direct sunlight.",
+      materials: "Full-grain lambskin leather exterior, pure silk satin lining.",
+      careInstructions: "Specialist leather clean only. Store on a wide-shouldered wooden hanger.",
+      specifications: [
+        { key: "Composition", value: "100% Full-Grain Lambskin" },
+        { key: "Lining", value: "100% Silk Satin" },
+        { key: "Hardware", value: "Matte Obsidian Concealed Zip" },
+        { key: "Fit / Cut", value: "Structured Tailored Silhouette" },
+      ],
       priceCents: 89000,
       isFeatured: true,
       isNewArrival: true,
@@ -650,11 +899,18 @@ export function createInitialStore(): MemoryStore {
       name: "The 2AM Structured Handbag",
       slug: "the-2am-structured-handbag",
       sku: "RK-LG-001",
+      brandId: "brand_1",
+      subBrandId: "sub_1",
       subtitle: "Architectural top-handle calfskin bag",
       description:
         "A signature structured top-handle silhouette crafted in smooth obsidian leather with restrained champagne-gold hardware. Sized for day-to-evening poise with an organised suede-lined interior.",
-      materials: "Structured leather exterior, brushed champagne-tone metal clasp.",
-      careInstructions: "Wipe gently with a soft dry cloth. Store in the supplied dust bag stuffed lightly with acid-free tissue.",
+      materials: "Structured full-grain calfskin, brushed champagne-gold clasp.",
+      careInstructions: "Wipe gently with a soft dry cloth. Store in supplied dust bag.",
+      specifications: [
+        { key: "Composition", value: "Box Calfskin Leather" },
+        { key: "Hardware", value: "Brushed Antique Champagne Gold" },
+        { key: "Dimensions / Fit", value: "28 × 19 × 11 cm" },
+      ],
       priceCents: 56000,
       isFeatured: true,
       isNewArrival: true,
@@ -673,11 +929,17 @@ export function createInitialStore(): MemoryStore {
       name: "Heritage Bifold Leather Wallet",
       slug: "heritage-bifold-leather-wallet",
       sku: "RK-LG-002",
+      brandId: "brand_3",
+      subBrandId: "sub_5",
       subtitle: "Slim espresso full-grain leather",
       description:
         "Refined proportions in deep espresso-brown leather finished with fine tonal saddle stitching. Features six card slots, two slip pockets, and a full-length bill compartment.",
       materials: "Full-grain leather, waxed tonal thread.",
-      careInstructions: "Condition sparingly with neutral leather balm. Avoid prolonged exposure to moisture.",
+      careInstructions: "Condition sparingly with neutral leather balm.",
+      specifications: [
+        { key: "Composition", value: "Full-Grain Calfskin" },
+        { key: "Dimensions / Fit", value: "11 × 9 × 1.5 cm" },
+      ],
       priceCents: 19500,
       isFeatured: true,
       isNewArrival: false,
@@ -696,11 +958,17 @@ export function createInitialStore(): MemoryStore {
       name: "Sculpted Gold Hoop Earrings",
       slug: "sculpted-gold-hoop-earrings",
       sku: "RK-AC-001",
+      brandId: "brand_4",
+      subBrandId: "sub_8",
       subtitle: "Brushed antique champagne-gold finish",
       description:
         "Understated architectural hoops with a softly contoured profile and warm brushed champagne-gold finish. Engineered for featherlight comfort from morning to midnight.",
-      materials: "Champagne-gold plated precious metal (sample specification pending confirmation).",
-      careInstructions: "Remove before bathing or applying fragrance. Polish gently with a dry jewellery cloth.",
+      materials: "Champagne-gold plated precious brass.",
+      careInstructions: "Remove before bathing or applying fragrance.",
+      specifications: [
+        { key: "Finish", value: "Brushed Champagne Gold" },
+        { key: "Dimensions / Fit", value: "26 mm diameter" },
+      ],
       priceCents: 12000,
       isFeatured: true,
       isNewArrival: true,
@@ -718,11 +986,17 @@ export function createInitialStore(): MemoryStore {
       name: "The Corridor Ankle Boots",
       slug: "the-corridor-ankle-boots",
       sku: "RK-FW-001",
+      brandId: "brand_2",
+      subBrandId: "sub_4",
       subtitle: "Structured obsidian calfskin heeled boot",
       description:
         "Defined by a sharp square-almond toe and a balanced architectural block heel, The Corridor Boots pair sculpted obsidian leather with a supple glove-fit ankle shaft.",
       materials: "Smooth calfskin upper, leather lining and outsole.",
       careInstructions: "Brush clean after wear and store with cedar shoe trees.",
+      specifications: [
+        { key: "Composition", value: "100% Calfskin Upper & Sole" },
+        { key: "Heel Height", value: "65 mm Architectural Block" },
+      ],
       priceCents: 64000,
       isFeatured: true,
       isNewArrival: true,
@@ -743,11 +1017,17 @@ export function createInitialStore(): MemoryStore {
       name: "The Elevator Bias-Cut Silk Dress",
       slug: "the-elevator-silk-dress",
       sku: "RK-CL-002",
+      brandId: "brand_2",
+      subBrandId: "sub_3",
       subtitle: "Fluid espresso-bronze evening satin",
       description:
-        "Cut on the bias for a liquid drape that moves effortlessly with the body. Crafted in lustrous espresso-bronze silk satin with minimal straps and a softly skimming silhouette.",
-      materials: "100% silk satin (sample specification pending confirmation).",
+        "Cut on the bias for a liquid drape that moves effortlessly with the body. Crafted in lustrous espresso-bronze silk satin with minimal straps.",
+      materials: "100% mulberry silk satin.",
       careInstructions: "Dry clean only. Steam lightly on reverse side.",
+      specifications: [
+        { key: "Composition", value: "100% Mulberry Silk" },
+        { key: "Fit / Cut", value: "Bias-Cut Fluid Drape" },
+      ],
       priceCents: 72000,
       isFeatured: false,
       isNewArrival: true,
@@ -768,11 +1048,17 @@ export function createInitialStore(): MemoryStore {
       name: "Atelier Cashmere & Silk Throw",
       slug: "atelier-cashmere-silk-throw",
       sku: "RK-TX-001",
+      brandId: "brand_4",
+      subBrandId: "sub_7",
       subtitle: "Warm ivory & muted taupe woven textile",
       description:
-        "Loomed for quiet warmth and luminous softness, this generously proportioned throw pairs warm ivory with muted taupe in a refined herringbone weave finished with delicate hand-knotted fringe.",
-      materials: "Cashmere and silk blend (sample specification pending confirmation).",
+        "Loomed for quiet warmth and luminous softness, this generously proportioned throw pairs warm ivory with muted taupe in a refined herringbone weave.",
+      materials: "70% Cashmere, 30% Mulberry Silk.",
       careInstructions: "Dry clean only. Air flat after use.",
+      specifications: [
+        { key: "Composition", value: "70% Cashmere, 30% Silk" },
+        { key: "Dimensions / Fit", value: "140 × 200 cm" },
+      ],
       priceCents: 38000,
       isFeatured: true,
       isNewArrival: true,
@@ -791,11 +1077,17 @@ export function createInitialStore(): MemoryStore {
       name: "Nocturne Espresso Leather Belt",
       slug: "nocturne-espresso-leather-belt",
       sku: "RK-LG-003",
+      brandId: "brand_3",
+      subBrandId: "sub_5",
       subtitle: "Hand-burnished leather with antique gold buckle",
       description:
         "Cut from a single strap of espresso-brown full-grain leather with hand-painted edges and a minimalist rectangular buckle in brushed antique champagne-gold.",
-      materials: "Full-grain leather, solid brass buckle with antique gold finish.",
+      materials: "Full-grain leather, solid brass buckle.",
       careInstructions: "Roll loosely when travelling; wipe with a dry soft cloth.",
+      specifications: [
+        { key: "Composition", value: "Single-Strap Full-Grain Calfskin" },
+        { key: "Hardware", value: "Brushed Antique Gold Brass" },
+      ],
       priceCents: 24000,
       isFeatured: false,
       isNewArrival: false,
@@ -815,11 +1107,17 @@ export function createInitialStore(): MemoryStore {
       name: "Obsidian Tailored Wool Overcoat",
       slug: "obsidian-tailored-wool-overcoat",
       sku: "RK-CL-003",
+      brandId: "brand_2",
+      subBrandId: "sub_3",
       subtitle: "Architectural double-faced overcoat",
       description:
-        "A commanding full-length silhouette with structured shoulders, clean notched lapels, and deep welt pockets. Designed to layer seamlessly over knitwear or evening tailoring.",
-      materials: "Double-faced wool blend (sample specification pending confirmation).",
-      careInstructions: "Dry clean only. Steam gently to refresh.",
+        "A commanding full-length silhouette with structured shoulders, clean notched lapels, and deep welt pockets.",
+      materials: "Double-faced virgin wool blend.",
+      careInstructions: "Dry clean only.",
+      specifications: [
+        { key: "Composition", value: "90% Virgin Wool, 10% Cashmere" },
+        { key: "Fit / Cut", value: "Architectural Longline" },
+      ],
       priceCents: 115000,
       isFeatured: true,
       isNewArrival: true,
@@ -840,11 +1138,17 @@ export function createInitialStore(): MemoryStore {
       name: "Atelier Chelsea Calfskin Boots",
       slug: "atelier-chelsea-calfskin-boots",
       sku: "RK-FW-002",
+      brandId: "brand_2",
+      subBrandId: "sub_4",
       subtitle: "Classic men's Goodyear-welted Chelsea silhouette",
       description:
-        "Timeless obsidian calfskin Chelsea boots crafted with tonal elasticated gussets, a refined stacked heel, and a durable leather sole built to age with distinction.",
+        "Timeless obsidian calfskin Chelsea boots crafted with tonal elasticated gussets and a durable leather sole.",
       materials: "Box calfskin upper, full leather lining.",
       careInstructions: "Polish with black cream polish and store with shoe trees.",
+      specifications: [
+        { key: "Composition", value: "Box Calfskin" },
+        { key: "Construction", value: "Goodyear-Welted Leather Sole" },
+      ],
       priceCents: 68000,
       isFeatured: false,
       isNewArrival: true,
@@ -865,11 +1169,17 @@ export function createInitialStore(): MemoryStore {
       name: "Midnight Satin Silk Fabric Length",
       slug: "midnight-satin-silk-fabric",
       sku: "RK-TX-002",
+      brandId: "brand_4",
+      subBrandId: "sub_7",
       subtitle: "Lustrous warm champagne-taupe drape",
       description:
-        "An exquisite atelier-grade silk satin textile defined by its liquid sheen and supple weight. Supplied in 2-metre tailored lengths for bespoke dressmaking and interior accents.",
-      materials: "Pure mulberry silk satin (sample specification pending confirmation).",
+        "An exquisite atelier-grade silk satin textile defined by its liquid sheen and supple weight.",
+      materials: "100% Pure Mulberry Silk Satin.",
       careInstructions: "Dry clean only.",
+      specifications: [
+        { key: "Composition", value: "100% Mulberry Silk" },
+        { key: "Dimensions / Fit", value: "2 Metres × 140 cm" },
+      ],
       priceCents: 29000,
       isFeatured: false,
       isNewArrival: true,
@@ -880,18 +1190,24 @@ export function createInitialStore(): MemoryStore {
         { url: "/images/prod-cashmere-throw.jpg", alt: "Textile texture detail", isHover: true },
       ],
       variants: [
-        { sku: "RK-TX-002-CHP-2M", colorName: "Champagne Taupe", colorHex: "#A79B8B", size: "2 Metres", stock: 15 },
+        { sku: "RK-TX-002-CHP-2M", colorName: "Muted Taupe", colorHex: "#A79B8B", size: "2 Metres", stock: 15 },
       ],
     },
     {
       name: "Espresso Atelier Tote Bag",
       slug: "espresso-atelier-tote-bag",
       sku: "RK-LG-004",
+      brandId: "brand_3",
+      subBrandId: "sub_6",
       subtitle: "Generous structured leather carryall",
       description:
-        "Designed for refined travel and daily poise, this deep espresso leather tote features hand-stitched rolled handles, subtle champagne-gold hardware, and a protective base.",
+        "Designed for refined travel and daily poise, this deep espresso leather tote features hand-stitched rolled handles and subtle champagne-gold hardware.",
       materials: "Full-grain espresso leather, suede lining.",
       careInstructions: "Store upright in dust bag when not in use.",
+      specifications: [
+        { key: "Composition", value: "Full-Grain Espresso Leather" },
+        { key: "Dimensions / Fit", value: "38 × 29 × 15 cm" },
+      ],
       priceCents: 78000,
       isFeatured: true,
       isNewArrival: false,
@@ -907,6 +1223,52 @@ export function createInitialStore(): MemoryStore {
       ],
     },
   ];
+
+  // Add 5 Testing Products per Brand (20 Testing Products covering Clothing, Footwear, Leather Goods, Textiles, and Accessories)
+  const testTemplates = [
+    { dept: "clothing/men/shirts", img: "/images/cat-clothing.jpg", sizes: ["S", "M", "L", "XL"], basePrice: 26000, tag: "Apparel" },
+    { dept: "footwear/men/loafers", img: "/images/prod-boots.jpg", sizes: ["EU 40", "EU 41", "EU 42", "EU 43"], basePrice: 48000, tag: "Footwear" },
+    { dept: "leather-goods/bags/crossbody-bags", img: "/images/prod-handbag.jpg", sizes: ["One Size"], basePrice: 52000, tag: "Leather Goods" },
+    { dept: "textiles/home-textiles/cushion-covers", img: "/images/prod-cashmere-throw.jpg", sizes: ["140 × 200 cm", "One Size"], basePrice: 18500, tag: "Textiles" },
+    { dept: "accessories/jewellery/bracelets", img: "/images/prod-earrings.jpg", sizes: ["One Size"], basePrice: 14500, tag: "Accessories" },
+  ];
+
+  brands.forEach((brand, bIdx) => {
+    const brandSubs = subBrands.filter((sb) => sb.brandId === brand.id);
+    for (let t = 1; t <= 5; t++) {
+      const tmpl = testTemplates[t - 1];
+      const subBrand = brandSubs[(t - 1) % brandSubs.length];
+      const slug = `testing-${t}-${brand.slug}`;
+      const sku = `TST-${bIdx + 1}0${t}`;
+      rawProducts.push({
+        name: `Testing ${t} — ${brand.name}`,
+        slug,
+        sku,
+        brandId: brand.id,
+        subBrandId: subBrand?.id || "sub_1",
+        subtitle: `${subBrand?.name || brand.name} · ${tmpl.tag} Test Edition`,
+        description: `Testing product #${t} for ${brand.name} (${subBrand?.name || "Core Line"}) in ${tmpl.tag}. Fully editable from the Admin Panel including multi-currency pricing, color/size variants, and product specifications.`,
+        materials: "Atelier test specification — editable in Admin Panel.",
+        careInstructions: "Handle with care. Editable in Admin Panel.",
+        specifications: [
+          { key: "Brand", value: brand.name },
+          { key: "Sub-Brand", value: subBrand?.name || "Core" },
+          { key: "Department", value: tmpl.tag },
+          { key: "Edition", value: `Testing ${t}` },
+        ],
+        priceCents: tmpl.basePrice + bIdx * 3500,
+        isFeatured: false,
+        isNewArrival: false,
+        isBestseller: false,
+        categoryPath: tmpl.dept,
+        images: [{ url: tmpl.img, alt: `Testing ${t} — ${brand.name}`, isHover: false }],
+        variants: tmpl.sizes.flatMap((sz, sIdx) => [
+          { sku: `${sku}-BLK-${sIdx + 1}`, colorName: "Obsidian Black", colorHex: "#0B0B0B", size: sz, stock: 10 },
+          { sku: `${sku}-ESP-${sIdx + 1}`, colorName: "Espresso Brown", colorHex: "#302018", size: sz, stock: 8 },
+        ]),
+      });
+    }
+  });
 
   let prodSeq = 1;
   let varSeq = 1;
@@ -925,8 +1287,12 @@ export function createInitialStore(): MemoryStore {
       description: p.description,
       materials: p.materials,
       careInstructions: p.careInstructions,
+      specifications: p.specifications || [],
       priceCents: p.priceCents,
+      priceOverrides: {},
       compareAtCents: null,
+      brandId: p.brandId || "brand_1",
+      subBrandId: p.subBrandId || "sub_1",
       isFeatured: p.isFeatured,
       isNewArrival: p.isNewArrival,
       isBestseller: p.isBestseller,
@@ -1012,35 +1378,9 @@ export function createInitialStore(): MemoryStore {
   ];
 
   const colProductMap: [string, string[]][] = [
-    [
-      "col_1",
-      [
-        "the-2am-structured-handbag",
-        "midnight-satin-silk-fabric",
-        "the-corridor-ankle-boots",
-        "the-elevator-silk-dress",
-        "atelier-leather-jacket",
-      ],
-    ],
-    [
-      "col_2",
-      [
-        "atelier-leather-jacket",
-        "obsidian-tailored-wool-overcoat",
-        "atelier-chelsea-calfskin-boots",
-        "the-2am-structured-handbag",
-      ],
-    ],
-    [
-      "col_3",
-      [
-        "heritage-bifold-leather-wallet",
-        "espresso-atelier-tote-bag",
-        "nocturne-espresso-leather-belt",
-        "sculpted-gold-hoop-earrings",
-        "atelier-cashmere-silk-throw",
-      ],
-    ],
+    ["col_1", ["the-2am-structured-handbag", "midnight-satin-silk-fabric", "the-corridor-ankle-boots", "the-elevator-silk-dress", "atelier-leather-jacket"]],
+    ["col_2", ["atelier-leather-jacket", "obsidian-tailored-wool-overcoat", "atelier-chelsea-calfskin-boots", "the-2am-structured-handbag"]],
+    ["col_3", ["heritage-bifold-leather-wallet", "espresso-atelier-tote-bag", "nocturne-espresso-leather-belt", "sculpted-gold-hoop-earrings", "atelier-cashmere-silk-throw"]],
   ];
 
   const collectionProducts: CollectionProductRecord[] = [];
@@ -1049,170 +1389,34 @@ export function createInitialStore(): MemoryStore {
     slugs.forEach((slug, idx) => {
       const pid = productIdBySlug.get(slug);
       if (pid) {
-        collectionProducts.push({
-          id: `cp_${cpSeq++}`,
-          collectionId: colId,
-          productId: pid,
-          sortOrder: idx,
-        });
+        collectionProducts.push({ id: `cp_${cpSeq++}`, collectionId: colId, productId: pid, sortOrder: idx });
       }
     });
   }
 
   // Shipping Methods
   const shippingMethods: ShippingMethodRecord[] = [
-    {
-      id: "ship_1",
-      name: "Complimentary Atelier Standard",
-      description: "Signature boxed delivery, complimentary on orders over $250 (configurable).",
-      rateCents: 1800,
-      freeOverCents: 25000,
-      estimatedDays: "4–6 business days",
-      regions: "Domestic & International",
-      isActive: true,
-    },
-    {
-      id: "ship_2",
-      name: "Express Insured Courier",
-      description: "Priority air dispatch with full transit insurance and signature confirmation.",
-      rateCents: 3500,
-      freeOverCents: null,
-      estimatedDays: "2–3 business days",
-      regions: "Domestic & International",
-      isActive: true,
-    },
-    {
-      id: "ship_3",
-      name: "White-Glove Priority",
-      description: "Dedicated concierge handling with scheduled delivery window.",
-      rateCents: 6500,
-      freeOverCents: null,
-      estimatedDays: "1–2 business days",
-      regions: "Select Metropolitan Areas",
-      isActive: true,
-    },
+    { id: "ship_1", name: "Complimentary Atelier Standard", description: "Signature boxed delivery, complimentary on orders over $250 (configurable).", rateCents: 1800, freeOverCents: 25000, estimatedDays: "4–6 business days", regions: "Global", isActive: true },
+    { id: "ship_2", name: "Express Insured Courier", description: "Priority air dispatch with full transit insurance and signature confirmation.", rateCents: 3500, freeOverCents: null, estimatedDays: "2–3 business days", regions: "Global", isActive: true },
+    { id: "ship_3", name: "White-Glove Priority", description: "Dedicated concierge handling with scheduled delivery window.", rateCents: 6500, freeOverCents: null, estimatedDays: "1–2 business days", regions: "Select Metropolitan Areas", isActive: true },
   ];
 
   // Coupons
   const coupons: CouponRecord[] = [
-    {
-      id: "coup_1",
-      code: "ATELIER10",
-      description: "10% courtesy privilege on qualifying orders",
-      discountType: "PERCENT",
-      discountValue: 10,
-      minOrderCents: 15000,
-      maxUses: null,
-      usedCount: 0,
-      isActive: true,
-      expiresAt: null,
-      createdAt: now,
-    },
-    {
-      id: "coup_2",
-      code: "WELCOME50",
-      description: "$50 welcome privilege on orders over $300",
-      discountType: "FIXED",
-      discountValue: 5000,
-      minOrderCents: 30000,
-      maxUses: null,
-      usedCount: 0,
-      isActive: true,
-      expiresAt: null,
-      createdAt: now,
-    },
+    { id: "coup_1", code: "ATELIER10", description: "10% courtesy privilege on qualifying orders", discountType: "PERCENT", discountValue: 10, minOrderCents: 15000, maxUses: null, usedCount: 0, isActive: true, expiresAt: null, createdAt: now },
+    { id: "coup_2", code: "WELCOME50", description: "$50 welcome privilege on orders over $300", discountType: "FIXED", discountValue: 5000, minOrderCents: 30000, maxUses: null, usedCount: 0, isActive: true, expiresAt: null, createdAt: now },
   ];
 
   // CMS Pages
   const cmsPages: CmsPageRecord[] = [
-    {
-      id: "cms_1",
-      slug: "privacy-policy",
-      title: "Privacy Policy",
-      category: "LEGAL",
-      excerpt: null,
-      isDraft: true,
-      content:
-        "DRAFT POLICY — PENDING CLIENT LEGAL APPROVAL.\n\nR & K ATELIER respects your privacy and is committed to protecting personal data collected through this website. Before production launch, please replace this draft with your legal counsel's approved Privacy Policy.",
-      updatedAt: now,
-    },
-    {
-      id: "cms_2",
-      slug: "terms-and-conditions",
-      title: "Terms & Conditions",
-      category: "LEGAL",
-      excerpt: null,
-      isDraft: true,
-      content:
-        "DRAFT POLICY — PENDING CLIENT LEGAL APPROVAL.\n\nThese Terms & Conditions govern access to and purchases from R & K ATELIER. Final terms covering pricing, currency, intellectual property, governing law, and limitation of liability must be confirmed before launch.",
-      updatedAt: now,
-    },
-    {
-      id: "cms_3",
-      slug: "shipping-policy",
-      title: "Shipping Information",
-      category: "LEGAL",
-      excerpt: null,
-      isDraft: true,
-      content:
-        "DRAFT POLICY — PENDING CLIENT CONFIRMATION.\n\nOrders are prepared in signature R & K ATELIER packaging. Final dispatch lead times, regional shipping zones, duties/taxes terms, and carrier commitments are configurable in the Admin Panel.",
-      updatedAt: now,
-    },
-    {
-      id: "cms_4",
-      slug: "returns-policy",
-      title: "Returns & Exchanges",
-      category: "LEGAL",
-      excerpt: null,
-      isDraft: true,
-      content:
-        "DRAFT POLICY — PENDING CLIENT CONFIRMATION.\n\nEligible unworn items in original packaging with all tags attached may be submitted for return or exchange through your My Account dashboard.",
-      updatedAt: now,
-    },
-    {
-      id: "cms_5",
-      slug: "refund-policy",
-      title: "Refund Policy",
-      category: "LEGAL",
-      excerpt: null,
-      isDraft: true,
-      content:
-        "DRAFT POLICY — PENDING CLIENT CONFIRMATION.\n\nApproved returns are inspected upon receipt at the atelier. Refunds are issued to the original payment method according to final timelines confirmed by R & K ATELIER.",
-      updatedAt: now,
-    },
-    {
-      id: "cms_6",
-      slug: "cookie-policy",
-      title: "Cookie Policy",
-      category: "LEGAL",
-      excerpt: null,
-      isDraft: true,
-      content:
-        "DRAFT POLICY — PENDING CLIENT CONFIRMATION.\n\nThis website uses strictly necessary session cookies for authentication, shopping bag persistence, and security, alongside optional preference cookies.",
-      updatedAt: now,
-    },
-    {
-      id: "cms_7",
-      slug: "the-art-of-full-grain-leather",
-      title: "The Art of Full-Grain Leather",
-      category: "JOURNAL",
-      excerpt: "An inside look at grain selection, edge burnishing, and the patience behind enduring leatherwork.",
-      isDraft: false,
-      content:
-        "True leather craftsmanship begins long before the first cut. At R & K ATELIER, every hide is evaluated for natural grain character, suppleness, and structural integrity. Rather than masking natural texture beneath heavy synthetic coatings, our design direction celebrates depth, hand-finished edges, and hardware proportioned to age gracefully alongside the wearer.",
-      updatedAt: now,
-    },
-    {
-      id: "cms_8",
-      slug: "after-midnight-lookbook-notes",
-      title: "After Midnight: Architectural Silhouettes",
-      category: "JOURNAL",
-      excerpt: "Exploring chiaroscuro lighting, obsidian tailoring, and fluid satin drape for the evening wardrobe.",
-      isDraft: false,
-      content:
-        "Inspired by quiet nocturnal architecture, the After Midnight collection balances sharp tailoring with liquid movement. Deep obsidian blacks meet warm espresso leather and brushed champagne-gold accents, creating a restrained palette that rewards closer inspection.",
-      updatedAt: now,
-    },
+    { id: "cms_1", slug: "privacy-policy", title: "Privacy Policy", category: "LEGAL", excerpt: null, isDraft: true, content: "DRAFT POLICY — PENDING CLIENT LEGAL APPROVAL.\n\nR & K ATELIER respects your privacy and is committed to protecting personal data collected through this website.", updatedAt: now },
+    { id: "cms_2", slug: "terms-and-conditions", title: "Terms & Conditions", category: "LEGAL", excerpt: null, isDraft: true, content: "DRAFT POLICY — PENDING CLIENT LEGAL APPROVAL.\n\nThese Terms & Conditions govern access to and purchases from R & K ATELIER.", updatedAt: now },
+    { id: "cms_3", slug: "shipping-policy", title: "Shipping Information", category: "LEGAL", excerpt: null, isDraft: true, content: "DRAFT POLICY — PENDING CLIENT CONFIRMATION.\n\nOrders are prepared in signature R & K ATELIER packaging.", updatedAt: now },
+    { id: "cms_4", slug: "returns-policy", title: "Returns & Exchanges", category: "LEGAL", excerpt: null, isDraft: true, content: "DRAFT POLICY — PENDING CLIENT CONFIRMATION.\n\nEligible unworn items in original packaging may be submitted for return or exchange.", updatedAt: now },
+    { id: "cms_5", slug: "refund-policy", title: "Refund Policy", category: "LEGAL", excerpt: null, isDraft: true, content: "DRAFT POLICY — PENDING CLIENT CONFIRMATION.\n\nApproved returns are inspected upon receipt at the atelier.", updatedAt: now },
+    { id: "cms_6", slug: "cookie-policy", title: "Cookie Policy", category: "LEGAL", excerpt: null, isDraft: true, content: "DRAFT POLICY — PENDING CLIENT CONFIRMATION.\n\nThis website uses strictly necessary session cookies for authentication and shopping bag persistence.", updatedAt: now },
+    { id: "cms_7", slug: "the-art-of-full-grain-leather", title: "The Art of Full-Grain Leather", category: "JOURNAL", excerpt: "An inside look at grain selection, edge burnishing, and enduring leatherwork.", isDraft: false, content: "True leather craftsmanship begins long before the first cut. At R & K ATELIER, every hide is evaluated for natural grain character and structural integrity.", updatedAt: now },
+    { id: "cms_8", slug: "after-midnight-lookbook-notes", title: "After Midnight: Architectural Silhouettes", category: "JOURNAL", excerpt: "Exploring chiaroscuro lighting, obsidian tailoring, and fluid satin drape.", isDraft: false, content: "Inspired by quiet nocturnal architecture, the After Midnight collection balances sharp tailoring with liquid movement.", updatedAt: now },
   ];
 
   // Sample Order
@@ -1287,7 +1491,7 @@ export function createInitialStore(): MemoryStore {
       action: "SYSTEM_INIT",
       entityType: "Store",
       entityId: null,
-      details: "Initialized R & K ATELIER standalone storefront with 5 departments, 12 curated pieces, and 3 collections.",
+      details: "Initialized R & K ATELIER with 4 brands, 8 sub-brands, 10 global currencies, 5 payment gateways, and 32 products (including 20 testing products).",
       createdAt: now,
     },
   ];
@@ -1295,6 +1499,11 @@ export function createInitialStore(): MemoryStore {
   return {
     users: [adminUser, customerUser],
     addresses,
+    brands,
+    subBrands,
+    attributes,
+    regions,
+    paymentGateways,
     categories,
     products,
     productVariants,

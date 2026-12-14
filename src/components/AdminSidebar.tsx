@@ -7,6 +7,9 @@ import {
   LayoutDashboard,
   Package,
   FolderTree,
+  Award,
+  Sliders,
+  Globe,
   Boxes,
   ShoppingCart,
   Users,
@@ -24,17 +27,20 @@ import { cn } from "@/lib/currency";
 
 const ADMIN_MODULES = [
   { href: "/admin", label: "01 · Dashboard", icon: LayoutDashboard },
-  { href: "/admin/products", label: "02 · Products", icon: Package },
-  { href: "/admin/categories", label: "03 · Categories", icon: FolderTree },
-  { href: "/admin/inventory", label: "04 · Inventory", icon: Boxes },
-  { href: "/admin/orders", label: "05 · Orders", icon: ShoppingCart },
-  { href: "/admin/customers", label: "06 · Customers", icon: Users },
-  { href: "/admin/payments", label: "07 · Payments & Refunds", icon: CreditCard },
-  { href: "/admin/shipping", label: "08 · Shipping", icon: Truck },
-  { href: "/admin/promotions", label: "09 · Promotions", icon: Tag },
-  { href: "/admin/cms", label: "10 · Website CMS", icon: FileText },
-  { href: "/admin/reviews", label: "11 · Reviews", icon: Star },
-  { href: "/admin/analytics", label: "12 · Reports & Analytics", icon: BarChart3 },
+  { href: "/admin/products", label: "02 · Products & Accessories", icon: Package },
+  { href: "/admin/categories", label: "03 · Categories & Subcategories", icon: FolderTree },
+  { href: "/admin/brands", label: "04 · Brands & Sub-Brands", icon: Award },
+  { href: "/admin/attributes", label: "05 · Attributes & Filters", icon: Sliders },
+  { href: "/admin/localization", label: "06 · Countries & Currencies", icon: Globe },
+  { href: "/admin/inventory", label: "07 · Inventory", icon: Boxes },
+  { href: "/admin/orders", label: "08 · Orders", icon: ShoppingCart },
+  { href: "/admin/customers", label: "09 · Customers", icon: Users },
+  { href: "/admin/payments", label: "10 · Payment Gateways", icon: CreditCard },
+  { href: "/admin/shipping", label: "11 · Shipping", icon: Truck },
+  { href: "/admin/promotions", label: "12 · Promotions", icon: Tag },
+  { href: "/admin/cms", label: "13 · Website CMS", icon: FileText },
+  { href: "/admin/reviews", label: "14 · Reviews", icon: Star },
+  { href: "/admin/analytics", label: "15 · Reports & Analytics", icon: BarChart3 },
 ];
 
 export function AdminSidebar({ adminEmail }: { adminEmail: string }) {
@@ -43,18 +49,18 @@ export function AdminSidebar({ adminEmail }: { adminEmail: string }) {
 
   const logout = async () => {
     await fetch("/api/auth/logout", { method: "POST" });
-    router.push("/login");
+    router.push("/admin-login");
     router.refresh();
   };
 
   return (
-    <aside className="w-full lg:w-68 shrink-0 bg-[#0B0B0B] text-[#FAF8F5] flex flex-col border-r border-[#D4BE8C]/20">
+    <aside className="w-full lg:w-72 shrink-0 bg-[#0B0B0B] text-[#FAF8F5] flex flex-col border-r border-[#D4BE8C]/20">
       <div className="p-6 border-b border-[#FAF8F5]/10">
         <Link href="/admin">
           <BrandLogo variant="light" size="sm" />
         </Link>
         <p className="mt-2 text-[10px] uppercase tracking-[0.22em] text-[#D4BE8C]">
-          Admin Panel
+          Master Backend Portal
         </p>
         <p className="text-[11px] text-[#A79B8B] truncate mt-0.5">{adminEmail}</p>
       </div>
@@ -86,7 +92,7 @@ export function AdminSidebar({ adminEmail }: { adminEmail: string }) {
           href="/"
           className="flex items-center gap-2 px-3 py-2 text-[#D4BE8C] hover:text-[#FAF8F5]"
         >
-          <ExternalLink className="h-3.5 w-3.5" /> View Storefront
+          <ExternalLink className="h-3.5 w-3.5" /> View Live Storefront
         </Link>
         <button
           type="button"
